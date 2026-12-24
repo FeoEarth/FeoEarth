@@ -1,5 +1,5 @@
 {
-  "palette": "swiss",
+  "palette": "ram",
   "tiles": [
     {
       "kind": 6,
@@ -57,5 +57,5 @@
       "tone": "c3"
     }
   ],
-  "rev": 32
+  "rev": 33
 }
