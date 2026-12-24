@@ -2,6 +2,8 @@
   "palette": "bauhaus",
   "toy": "cradle",
   "blocks": 6,
+  "marbles": 2,
+  "dial": 0,
   "board": [
     [0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0],
@@ -13,5 +15,5 @@
   "last_move": [4, 3],
   "winner": 0,
   "win_cells": [],
-  "rev": 10
+  "rev": 20
 }
