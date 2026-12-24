@@ -1,66 +1,63 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/hero.svg?v=1" width="900" alt=""/>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/sculpture-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/sculpture-light.svg?v=10"/><img alt="" width="900" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/sculpture-light.svg?v=10"/></picture>
 </p>
 
 <p align="center">
-  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=core:cyber&body=%E2%9C%A8"><img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-core-cyber.svg?v=1" width="84" alt=""/></a>&nbsp;
-  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=core:solar&body=%E2%9C%A8"><img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-core-solar.svg?v=1" width="84" alt=""/></a>&nbsp;
-  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=core:matrix&body=%E2%9C%A8"><img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-core-matrix.svg?v=1" width="84" alt=""/></a>&nbsp;
-  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=core:void&body=%E2%9C%A8"><img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-core-void.svg?v=1" width="84" alt=""/></a>&nbsp;
-  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=orbit:launch&body=%F0%9F%9B%B0%EF%B8%8F"><img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-launch.svg?v=1" width="104" alt=""/></a>
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=toy:cradle&body=%E2%97%BB%EF%B8%8F"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-toy-cradle-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-toy-cradle-light.svg?v=10"/><img alt="" width="11%" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-toy-cradle-light.svg?v=10"/></picture></a>&nbsp;
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=toy:wave&body=%E2%97%BB%EF%B8%8F"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-toy-wave-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-toy-wave-light.svg?v=10"/><img alt="" width="11%" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-toy-wave-light.svg?v=10"/></picture></a>&nbsp;
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=toy:ripples&body=%E2%97%BB%EF%B8%8F"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-toy-ripples-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-toy-ripples-light.svg?v=10"/><img alt="" width="11%" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-toy-ripples-light.svg?v=10"/></picture></a>&nbsp;
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=toy:gears&body=%E2%97%BB%EF%B8%8F"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-toy-gears-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-toy-gears-light.svg?v=10"/><img alt="" width="11%" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-toy-gears-light.svg?v=10"/></picture></a>&nbsp;
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=block:add&body=%E2%9E%95"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-block-add-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-block-add-light.svg?v=10"/><img alt="" width="11%" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-block-add-light.svg?v=10"/></picture></a>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/divider.svg?v=1" width="900" alt=""/>
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=pal:bauhaus&body=%F0%9F%8E%A8"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-pal-bauhaus-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-pal-bauhaus-light.svg?v=10"/><img alt="" width="11%" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-pal-bauhaus-light.svg?v=10"/></picture></a>&nbsp;
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=pal:monolith&body=%F0%9F%8E%A8"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-pal-monolith-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-pal-monolith-light.svg?v=10"/><img alt="" width="11%" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-pal-monolith-light.svg?v=10"/></picture></a>&nbsp;
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=pal:botanical&body=%F0%9F%8E%A8"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-pal-botanical-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-pal-botanical-light.svg?v=10"/><img alt="" width="11%" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-pal-botanical-light.svg?v=10"/></picture></a>&nbsp;
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=pal:cobalt&body=%F0%9F%8E%A8"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-pal-cobalt-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-pal-cobalt-light.svg?v=10"/><img alt="" width="11%" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-pal-cobalt-light.svg?v=10"/></picture></a>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/rule-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/rule-light.svg?v=10"/><img alt="" width="900" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/rule-light.svg?v=10"/></picture>
 </p>
 
 <p align="center">
   <picture>
-    <source
-      media="(prefers-color-scheme: dark)"
-      srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/github-contribution-grid-snake-dark.svg?v=1"
-    />
-    <source
-      media="(prefers-color-scheme: light)"
-      srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/github-contribution-grid-snake.svg?v=1"
-    />
-    <img
-      alt=""
-      width="880"
-      src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/github-contribution-grid-snake.svg?v=1"
-    />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/github-contribution-grid-snake-dark.svg?v=10"/>
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/github-contribution-grid-snake.svg?v=10"/>
+    <img alt="" width="880" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/github-contribution-grid-snake.svg?v=10"/>
   </picture>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/divider.svg?v=1" width="900" alt=""/>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/rule-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/rule-light.svg?v=10"/><img alt="" width="900" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/rule-light.svg?v=10"/></picture>
 </p>
 
 <p align="center">
-  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=c4:0&body=%F0%9F%8E%AE"><img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-0.svg?v=1" width="78" alt=""/></a>&nbsp;
-  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=c4:1&body=%F0%9F%8E%AE"><img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-1.svg?v=1" width="78" alt=""/></a>&nbsp;
-  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=c4:2&body=%F0%9F%8E%AE"><img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-2.svg?v=1" width="78" alt=""/></a>&nbsp;
-  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=c4:3&body=%F0%9F%8E%AE"><img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-3.svg?v=1" width="78" alt=""/></a>&nbsp;
-  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=c4:4&body=%F0%9F%8E%AE"><img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-4.svg?v=1" width="78" alt=""/></a>&nbsp;
-  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=c4:5&body=%F0%9F%8E%AE"><img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-5.svg?v=1" width="78" alt=""/></a>&nbsp;
-  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=c4:6&body=%F0%9F%8E%AE"><img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-6.svg?v=1" width="78" alt=""/></a>
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=c4:0&body=%E2%96%BC"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-0-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-0-light.svg?v=10"/><img alt="" width="9.4%" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-0-light.svg?v=10"/></picture></a>&nbsp;
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=c4:1&body=%E2%96%BC"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-1-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-1-light.svg?v=10"/><img alt="" width="9.4%" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-1-light.svg?v=10"/></picture></a>&nbsp;
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=c4:2&body=%E2%96%BC"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-2-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-2-light.svg?v=10"/><img alt="" width="9.4%" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-2-light.svg?v=10"/></picture></a>&nbsp;
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=c4:3&body=%E2%96%BC"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-3-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-3-light.svg?v=10"/><img alt="" width="9.4%" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-3-light.svg?v=10"/></picture></a>&nbsp;
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=c4:4&body=%E2%96%BC"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-4-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-4-light.svg?v=10"/><img alt="" width="9.4%" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-4-light.svg?v=10"/></picture></a>&nbsp;
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=c4:5&body=%E2%96%BC"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-5-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-5-light.svg?v=10"/><img alt="" width="9.4%" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-5-light.svg?v=10"/></picture></a>&nbsp;
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=c4:6&body=%E2%96%BC"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-6-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-6-light.svg?v=10"/><img alt="" width="9.4%" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-drop-6-light.svg?v=10"/></picture></a>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/connect4.svg?v=1" width="880" alt=""/>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/connect4-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/connect4-light.svg?v=10"/><img alt="" width="880" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/connect4-light.svg?v=10"/></picture>
 </p>
 
 <p align="center">
-  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=c4:reset&body=%F0%9F%94%84"><img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-reset.svg?v=1" width="112" alt=""/></a>
+  <a href="https://github.com/FeoEarth/FeoEarth/issues/new?title=c4:reset&body=%E2%86%BB"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-reset-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-reset-light.svg?v=10"/><img alt="" width="112" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/btn-reset-light.svg?v=10"/></picture></a>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/divider.svg?v=1" width="900" alt=""/>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/rule-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/rule-light.svg?v=10"/><img alt="" width="900" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/rule-light.svg?v=10"/></picture>
 </p>
 
 <details align="center">
-  <summary><img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/portal-trigger.svg?v=1" width="860" alt=""/></summary>
+  <summary><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/drawer-trigger-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/drawer-trigger-light.svg?v=10"/><img alt="" width="860" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/drawer-trigger-light.svg?v=10"/></picture></summary>
   <p align="center">
-    <img src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/portal-wormhole.svg?v=1" width="900" alt=""/>
+    <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/drawer-kinetic-dark.svg?v=10"/><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/drawer-kinetic-light.svg?v=10"/><img alt="" width="900" src="https://raw.githubusercontent.com/FeoEarth/FeoEarth/output/drawer-kinetic-light.svg?v=10"/></picture>
   </p>
 </details>
