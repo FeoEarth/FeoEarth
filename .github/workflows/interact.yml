@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "Action command (toy:next, pal:next, block:add, marble:flip, dial:step, c4:0..6|reset)"
+        description: "Action command (tile:0..10, pal:next|swiss|ram|kyoto|albers)"
         required: true
         type: string
 
@@ -31,7 +31,7 @@ jobs:
         run: |
           CMD="${DISPATCH_ACTION:-$ISSUE_TITLE}"
           CMD="$(printf '%s' "$CMD" | tr '[:upper:]' '[:lower:]' | xargs)"
-          if printf '%s' "$CMD" | grep -Eq '^(toy:(next|cradle|wave|ripples|gears)|pal:(next|bauhaus|monolith|botanical|cobalt)|block:add|marble:flip|dial:step|c4:([0-6]|reset))$'; then
+          if printf '%s' "$CMD" | grep -Eq '^(tile:([0-9]|10)|pal:(next|swiss|ram|kyoto|albers))$'; then
             echo "valid=true" >> "$GITHUB_OUTPUT"
             echo "cmd=$CMD" >> "$GITHUB_OUTPUT"
           else

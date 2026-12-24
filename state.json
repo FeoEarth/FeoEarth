@@ -1,19 +1,17 @@
 {
-  "palette": "bauhaus",
-  "toy": "cradle",
-  "blocks": 6,
-  "marbles": 2,
-  "dial": 0,
-  "board": [
-    [0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 2, 0, 0, 0],
-    [0, 0, 1, 1, 2, 0, 0]
+  "palette": "swiss",
+  "tiles": [
+    {"kind": 6, "rot": 0, "tone": "bone"},
+    {"kind": 0, "rot": 0, "tone": "ink"},
+    {"kind": 4, "rot": 0, "tone": "c1"},
+    {"kind": 1, "rot": 0, "tone": "stone"},
+    {"kind": 2, "rot": 0, "tone": "stone"},
+    {"kind": 5, "rot": 0, "tone": "c2"},
+    {"kind": 7, "rot": 0, "tone": "bone"},
+    {"kind": 3, "rot": 0, "tone": "ink"},
+    {"kind": 1, "rot": 2, "tone": "ink"},
+    {"kind": 3, "rot": 1, "tone": "bone"},
+    {"kind": 6, "rot": 1, "tone": "c3"}
   ],
-  "last_move": [4, 3],
-  "winner": 0,
-  "win_cells": [],
-  "rev": 20
+  "rev": 30
 }
