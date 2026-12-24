@@ -619,179 +619,7 @@ def render_palette_tile(state: dict[str, Any], mode: str, tempo: float) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Zero-Reload In-Page Secret Rooms (Pure Flat, Zero Outlines, Zero Text!)
-# ---------------------------------------------------------------------------
-
-def render_trigger_glyph(state: dict[str, Any], mode: str, variant: int = 1) -> str:
-    """Ultra-quiet floating minimalist geometric glyph (no box, no border, pure whitespace)."""
-    p = PALETTES[state["palette"]][mode]
-    if variant == 1:
-        # Three quiet micro-shapes: circle, rotating square, triangle
-        return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 24" width="96" height="24" role="img" aria-label="">
-  <circle cx="20" cy="12" r="5" fill="{p['c1']}"/>
-  <rect x="43" y="7" width="10" height="10" fill="{p['c3']}">
-    <animateTransform attributeName="transform" type="rotate" from="0 48 12" to="360 48 12" dur="14s" repeatCount="indefinite"/>
-  </rect>
-  <polygon points="76,6 82,17 70,17" fill="{p['c2']}"/>
-</svg>
-'''
-    # Second deeper door: single breathing nested Albers dot
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 24" width="48" height="24" role="img" aria-label="">
-  <rect x="17" y="5" width="14" height="14" fill="{p['c2']}"/>
-  <circle cx="24" cy="12" r="4" fill="{p['c3']}">
-    <animate attributeName="r" values="3;5;3" dur="3.6s" repeatCount="indefinite"/>
-  </circle>
-</svg>
-'''
-
-
-def render_room_two(state: dict[str, Any], mode: str, tempo: float, moon: float) -> str:
-    """Room II (880 x 400): Giant Harmonic Pendulum Wave + Real Lunar Phase Dial + 7-Day Activity Strata."""
-    p = PALETTES[state["palette"]][mode]
-    activity = state.get("activity") or [3, 6, 4, 9, 5, 8, 7]
-    w, h = 880, 400
-
-    # Left-main chamber (0..580, 0..400): 15-sphere floating harmonic pendulum wave on bone
-    wave_bg = p["bone"]
-    n = 15
-    cols = [p["c1"], p["ink"], p["c2"], p["c3"]]
-    wave_dots = []
-    for i in range(n):
-        px = 48 + i * ((580 - 96) / (n - 1))
-        dur = (22.0 / (5.0 + i * 0.42)) * tempo
-        col = cols[i % len(cols)]
-        r = 12 if i % 2 == 0 else 9.5
-        wave_dots.append(
-            f'<line x1="{px:.1f}" y1="42" x2="{px:.1f}" y2="{h-42}" stroke="{p["ink"]}" stroke-width="1" opacity="0.10"/>'
-            f'<circle cx="{px:.1f}" cy="{h//2}" r="{r}" fill="{col}">'
-            f'<animate attributeName="cy" values="64;{h-64};64" '
-            f'calcMode="spline" keySplines="0.45 0.05 0.55 0.95; 0.45 0.05 0.55 0.95" keyTimes="0;0.5;1" '
-            f'dur="{dur:.3f}s" begin="-4.5s" repeatCount="indefinite"/>'
-            f'</circle>'
-        )
-
-    # Top-right chamber (590..880, 0..195): Real-World Astronomical Lunar Phase Sculpture
-    rx0, rw = 590, 290
-    mcx, mcy, mr = rx0 + rw // 2, 97, 50
-    # True illumination: 0.0=New Moon (fully shadowed), 0.5=Quarter, 1.0=Full Moon (fully lit)
-    illum = 0.5 * (1.0 - math.cos(moon * 2 * math.pi))
-    direction = 1.0 if moon < 0.5 else -1.0
-    shadow_dx = direction * (illum * 2.08 * mr)
-    lunar_chamber = (
-        f'<rect x="{rx0}" y="0" width="{rw}" height="195" rx="3" fill="{p["ink"]}"/>'
-        f'<g clip-path="url(#moonClip)">'
-        f'<circle cx="{mcx}" cy="{mcy}" r="{mr}" fill="{p["c1"]}"/>'
-        f'<circle cx="{mcx + shadow_dx:.1f}" cy="{mcy}" r="{mr}" fill="{p["ink"]}">'
-        f'<animate attributeName="cx" values="{mcx + shadow_dx - 5:.1f};{mcx + shadow_dx + 5:.1f};{mcx + shadow_dx - 5:.1f}" '
-        f'calcMode="spline" keySplines="0.45 0.05 0.55 0.95; 0.45 0.05 0.55 0.95" keyTimes="0;0.5;1" dur="8s" repeatCount="indefinite"/>'
-        f'</circle>'
-        f'</g>'
-        f'<g transform="translate({mcx} {mcy})"><g>'
-        f'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="{16*tempo:.1f}s" repeatCount="indefinite"/>'
-        f'<circle cx="72" cy="0" r="6.5" fill="{p["c2"]}"/>'
-        f'</g></g>'
-    )
-
-    # Bottom-right chamber (590..880, 205..400): Real 7-Day Activity Sculptural Bars on cobalt (or stone)
-    act_vals = [max(0, int(x)) for x in activity[-7:]]
-    while len(act_vals) < 7:
-        act_vals.insert(0, 0)
-    peak = max(1, max(act_vals))
-    bars = []
-    bar_w = 24
-    gap = 12
-    start_x = rx0 + (rw - (7 * bar_w + 6 * gap)) // 2
-    base_y = 368
-    for i, val in enumerate(act_vals):
-        bh = int(18 + (val / peak) * 116)
-        bh_low = max(14, int(bh * 0.78))
-        bx = start_x + i * (bar_w + gap)
-        col = p["c1"] if i == 6 else (p["c3"] if val == peak else p["bone"])
-        dur = (3.6 + (i % 3) * 0.6) * tempo
-        bars.append(
-            f'<rect x="{bx}" y="{base_y - bh}" width="{bar_w}" height="{bh}" fill="{col}">'
-            f'<animate attributeName="height" values="{bh_low};{bh};{bh_low}" '
-            f'calcMode="spline" keySplines="0.45 0.05 0.55 0.95; 0.45 0.05 0.55 0.95" keyTimes="0;0.5;1" '
-            f'dur="{dur:.2f}s" begin="-{i*0.35:.2f}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="y" values="{base_y - bh_low};{base_y - bh};{base_y - bh_low}" '
-            f'calcMode="spline" keySplines="0.45 0.05 0.55 0.95; 0.45 0.05 0.55 0.95" keyTimes="0;0.5;1" '
-            f'dur="{dur:.2f}s" begin="-{i*0.35:.2f}s" repeatCount="indefinite"/>'
-            f'</rect>'
-        )
-    activity_chamber = (
-        f'<rect x="{rx0}" y="205" width="{rw}" height="195" rx="3" fill="{p["c2"]}"/>'
-        + "".join(bars)
-    )
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="">
-  <defs>
-    <clipPath id="waveClip"><rect x="0" y="0" width="580" height="{h}" rx="3"/></clipPath>
-    <clipPath id="moonClip"><circle cx="{mcx}" cy="{mcy}" r="{mr}"/></clipPath>
-  </defs>
-  <g clip-path="url(#waveClip)">
-    <rect x="0" y="0" width="580" height="{h}" fill="{wave_bg}"/>
-    {''.join(wave_dots)}
-  </g>
-  {lunar_chamber}
-  {activity_chamber}
-</svg>
-'''
-
-
-def render_room_three(state: dict[str, Any], mode: str, tempo: float) -> str:
-    """Room III (880 x 360): Pure-Flat Infinite Breathing Albers/Escher Corridor (ZERO outlines!)."""
-    p = PALETTES[state["palette"]][mode]
-    w, h = 880, 360
-    cx, cy = w // 2, h // 2
-    cycle = [p["ink"], p["bone"], p["c2"], p["stone"], p["c1"], p["c3"]]
-    dur = 9.0 * tempo
-
-    # 12 nested pure-flat rectangles smoothly expanding outward like an endless modernist corridor
-    # Static depth-layered breathing frames + rotating inner monolith
-    frames = []
-    n_layers = 10
-    for i in range(n_layers):
-        frac = 1.0 - (i / n_layers)
-        rw = int(w * frac)
-        rh = int(h * frac)
-        col = cycle[i % len(cycle)]
-        # Staggered subtle hypnotic scale breathing & gentle sway
-        s0 = 0.96
-        s1 = 1.04
-        beg = -(i * (dur / n_layers))
-        frames.append(
-            f'<g transform="translate({cx} {cy})"><g>'
-            f'<animateTransform attributeName="transform" type="scale" values="{s0};{s1};{s0}" '
-            f'calcMode="spline" keySplines="0.45 0.05 0.55 0.95; 0.45 0.05 0.55 0.95" keyTimes="0;0.5;1" '
-            f'dur="{dur:.2f}s" begin="{beg:.2f}s" repeatCount="indefinite"/>'
-            f'<rect x="{-rw/2:.1f}" y="{-rh/2:.1f}" width="{rw}" height="{rh}" fill="{col}"/>'
-            f'</g></g>'
-        )
-
-    # Center spinning jewel disc
-    center = (
-        f'<g transform="translate({cx} {cy})">'
-        f'<circle cx="0" cy="0" r="22" fill="{p["bone"]}"/>'
-        f'<g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="{10*tempo:.1f}s" repeatCount="indefinite"/>'
-        f'<path d="M -14 0 A 14 14 0 0 1 14 0 Z" fill="{p["c1"]}"/>'
-        f'<path d="M -14 0 A 14 14 0 0 0 14 0 Z" fill="{p["ink"]}"/>'
-        f'</g></g>'
-    )
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="">
-  <defs>
-    <clipPath id="r3Clip"><rect x="0" y="0" width="{w}" height="{h}" rx="3"/></clipPath>
-  </defs>
-  <g clip-path="url(#r3Clip)">
-    {''.join(frames)}
-    {center}
-  </g>
-</svg>
-'''
-
-
-# ---------------------------------------------------------------------------
-# README.md Renderer — Same Clean 4x3 Mural + Snake + Ultra-Quiet In-Page Rooms
+# README.md Renderer — Clean 4x3 Kinetic Mural + Floating Snake ONLY
 # ---------------------------------------------------------------------------
 
 def _pic(base_raw: str, name: str, rev: int, width: str) -> str:
@@ -805,7 +633,7 @@ def _pic(base_raw: str, name: str, rev: int, width: str) -> str:
 
 
 def render_readme(state: dict[str, Any]) -> str:
-    rev = int(state.get("rev", 40))
+    rev = int(state.get("rev", 42))
     base_raw = f"https://raw.githubusercontent.com/{REPO}/output"
     issue_base = f"https://github.com/{REPO}/issues/new"
 
@@ -839,21 +667,6 @@ def render_readme(state: dict[str, Any]) -> str:
     <img alt="" width="98%" src="{base_raw}/github-contribution-grid-snake.svg?v={rev}"/>
   </picture>
 </p>
-
-<details align="center">
-  <summary>{_pic(base_raw, "glyph-1", rev, "96")}</summary>
-  <br/>
-  <p align="center">
-    {_pic(base_raw, "room-2", rev, "98%")}
-  </p>
-  <details align="center">
-    <summary>{_pic(base_raw, "glyph-2", rev, "48")}</summary>
-    <br/>
-    <p align="center">
-      {_pic(base_raw, "room-3", rev, "98%")}
-    </p>
-  </details>
-</details>
 '''
 
 
@@ -889,7 +702,7 @@ def main() -> None:
         if act_changed:
             args.state.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
     elif changed:
-        state["rev"] = int(state.get("rev", 40)) + 1
+        state["rev"] = int(state.get("rev", 42)) + 1
         args.state.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
 
     tempo = tempo_multiplier(state.get("activity") or [])
@@ -903,18 +716,6 @@ def main() -> None:
             )
         (args.out_dir / f"tile-11-{mode}.svg").write_text(
             render_palette_tile(state, mode, tempo), encoding="utf-8"
-        )
-        (args.out_dir / f"glyph-1-{mode}.svg").write_text(
-            render_trigger_glyph(state, mode, variant=1), encoding="utf-8"
-        )
-        (args.out_dir / f"glyph-2-{mode}.svg").write_text(
-            render_trigger_glyph(state, mode, variant=2), encoding="utf-8"
-        )
-        (args.out_dir / f"room-2-{mode}.svg").write_text(
-            render_room_two(state, mode, tempo, moon), encoding="utf-8"
-        )
-        (args.out_dir / f"room-3-{mode}.svg").write_text(
-            render_room_three(state, mode, tempo), encoding="utf-8"
         )
 
     if args.write_readme:
