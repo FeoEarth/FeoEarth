@@ -22,13 +22,13 @@
       "tone": "stone"
     },
     {
-      "kind": 2,
-      "rot": 0,
+      "kind": 3,
+      "rot": 1,
       "tone": "stone"
     },
     {
       "kind": 5,
-      "rot": 1,
+      "rot": 2,
       "tone": "c2"
     },
     {
@@ -66,6 +66,6 @@
     24,
     15
   ],
-  "clicks": 3,
-  "rev": 43
+  "clicks": 4,
+  "rev": 44
 }
