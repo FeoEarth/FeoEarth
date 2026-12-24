@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "Action command (tile:0..10, pal:next|swiss|ram|kyoto|albers)"
+        description: "Action command (tile:0..10, pal:next|swiss|ram|kyoto|albers|mono)"
         required: true
         type: string
 
@@ -31,7 +31,7 @@ jobs:
         run: |
           CMD="${DISPATCH_ACTION:-$ISSUE_TITLE}"
           CMD="$(printf '%s' "$CMD" | tr '[:upper:]' '[:lower:]' | xargs)"
-          if printf '%s' "$CMD" | grep -Eq '^(tile:([0-9]|10)|pal:(next|swiss|ram|kyoto|albers))$'; then
+          if printf '%s' "$CMD" | grep -Eq '^(tile:([0-9]|10)|pal:(next|swiss|ram|kyoto|albers|mono))$'; then
             echo "valid=true" >> "$GITHUB_OUTPUT"
             echo "cmd=$CMD" >> "$GITHUB_OUTPUT"
           else
@@ -97,10 +97,11 @@ jobs:
             git push origin HEAD:main
           fi
 
-      - name: Close trigger issue
+      - name: React and close trigger issue
         if: steps.parse.outputs.valid == 'true' && github.event_name == 'issues'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}/reactions" -f content=rocket >/dev/null 2>&1 || true
           gh issue close "$ISSUE_NUMBER" --reason completed

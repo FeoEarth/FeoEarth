@@ -27,13 +27,38 @@ jobs:
       - name: Checkout main
         uses: actions/checkout@v4
 
-      - name: Render Bauhaus kinetic SVGs
+      - name: Fetch real 7-day contribution rhythm
+        id: stats
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USER_LOGIN: ${{ github.repository_owner }}
+        run: |
+          ACT="$(gh api graphql -F login="$USER_LOGIN" -f query='
+            query($login: String!) {
+              user(login: $login) {
+                contributionsCollection {
+                  contributionCalendar {
+                    weeks {
+                      contributionDays {
+                        contributionCount
+                      }
+                    }
+                  }
+                }
+              }
+            }' --jq '[.data.user.contributionsCollection.contributionCalendar.weeks[].contributionDays[].contributionCount][-7:] | map(tostring) | join(",")' 2>/dev/null || true)"
+          echo "activity=$ACT" >> "$GITHUB_OUTPUT"
+
+      - name: Render kinetic exhibition SVGs
         id: render
+        env:
+          ACTIVITY: ${{ steps.stats.outputs.activity }}
         run: |
           python3 scripts/render_profile.py \
             --state state.json \
             --out-dir dist \
             --readme README.md \
+            --activity "$ACTIVITY" \
             --write-readme
 
       - name: Generate palette-matched contribution snake SVGs
@@ -45,7 +70,7 @@ jobs:
             dist/github-contribution-grid-snake.svg?palette=github-light&color_snake=${{ steps.render.outputs.snake_light }}&color_dots=${{ steps.render.outputs.dots_light }}
             dist/github-contribution-grid-snake-dark.svg?palette=github-dark&color_snake=${{ steps.render.outputs.snake_dark }}&color_dots=${{ steps.render.outputs.dots_dark }}
 
-      - name: Publish assets to output branch FIRST (atomic, no 404 window)
+      - name: Publish assets to output branch FIRST
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -54,15 +79,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "chore: refresh kinetic profile visuals (rev ${{ steps.render.outputs.rev }})"
+          git commit -m "chore: refresh kinetic exhibition (rev ${{ steps.render.outputs.rev }})"
           git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:output
 
-      - name: Sync README.md on main AFTER output branch is live
+      - name: Sync state.json and README.md on main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md
+          git add state.json README.md
           if ! git diff --cached --quiet; then
-            git commit -m "chore: sync README rev ${{ steps.render.outputs.rev }} [skip ci]"
+            git commit -m "chore: sync profile rev ${{ steps.render.outputs.rev }} [skip ci]"
             git push origin HEAD:main
           fi

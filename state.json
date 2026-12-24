@@ -2,33 +2,33 @@
   "palette": "ram",
   "tiles": [
     {
-      "kind": 6,
+      "kind": 8,
       "rot": 0,
       "tone": "bone"
     },
     {
       "kind": 0,
-      "rot": 0,
+      "rot": 1,
       "tone": "ink"
     },
     {
       "kind": 4,
-      "rot": 1,
+      "rot": 0,
       "tone": "c1"
     },
     {
-      "kind": 1,
+      "kind": 9,
       "rot": 0,
       "tone": "stone"
     },
     {
       "kind": 2,
-      "rot": 1,
+      "rot": 0,
       "tone": "stone"
     },
     {
       "kind": 5,
-      "rot": 0,
+      "rot": 1,
       "tone": "c2"
     },
     {
@@ -37,7 +37,7 @@
       "tone": "bone"
     },
     {
-      "kind": 3,
+      "kind": 11,
       "rot": 0,
       "tone": "ink"
     },
@@ -52,10 +52,20 @@
       "tone": "bone"
     },
     {
-      "kind": 6,
-      "rot": 1,
+      "kind": 10,
+      "rot": 0,
       "tone": "c3"
     }
   ],
-  "rev": 33
+  "activity": [
+    3,
+    6,
+    4,
+    9,
+    5,
+    8,
+    7
+  ],
+  "clicks": 3,
+  "rev": 40
 }
