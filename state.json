@@ -1,5 +1,5 @@
 {
-  "palette": "ram",
+  "palette": "kyoto",
   "tiles": [
     {
       "kind": 8,
@@ -67,5 +67,5 @@
     15
   ],
   "clicks": 5,
-  "rev": 45
+  "rev": 46
 }
