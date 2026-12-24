@@ -1,0 +1,106 @@
+name: Interactive Profile Action
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Action command (e.g. core:cyber, core:solar, orbit:launch, c4:3, c4:reset)"
+        required: true
+        type: string
+
+concurrency:
+  group: profile-output
+  cancel-in-progress: false
+
+jobs:
+  interact:
+    permissions:
+      contents: write
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Validate action command
+        id: parse
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          DISPATCH_ACTION: ${{ inputs.action }}
+        run: |
+          CMD="${DISPATCH_ACTION:-$ISSUE_TITLE}"
+          CMD="$(printf '%s' "$CMD" | tr '[:upper:]' '[:lower:]' | xargs)"
+          if printf '%s' "$CMD" | grep -Eq '^(core:(cyber|solar|matrix|void)|orbit:launch|c4:([0-6]|reset))$'; then
+            echo "valid=true" >> "$GITHUB_OUTPUT"
+            echo "cmd=$CMD" >> "$GITHUB_OUTPUT"
+          else
+            echo "valid=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout main
+        if: steps.parse.outputs.valid == 'true'
+        uses: actions/checkout@v4
+
+      - name: Seed dist from existing output branch
+        if: steps.parse.outputs.valid == 'true'
+        run: |
+          mkdir -p dist
+          if git fetch origin output --depth=1 2>/dev/null; then
+            git archive origin/output | tar -x -C dist
+          fi
+
+      - name: Apply interaction and render SVGs
+        id: render
+        if: steps.parse.outputs.valid == 'true'
+        env:
+          ACTION_CMD: ${{ steps.parse.outputs.cmd }}
+        run: |
+          python3 scripts/render_profile.py \
+            --state state.json \
+            --out-dir dist \
+            --readme README.md \
+            --action "$ACTION_CMD" \
+            --write-readme
+
+      - name: Regenerate snake SVGs when theme changes
+        if: steps.parse.outputs.valid == 'true' && (steps.render.outputs.theme_changed == 'true' || hashFiles('dist/github-contribution-grid-snake.svg') == '')
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          outputs: |
+            dist/github-contribution-grid-snake.svg?palette=github-light&color_snake=${{ steps.render.outputs.snake_light }}&color_dots=${{ steps.render.outputs.dots_light }}
+            dist/github-contribution-grid-snake-dark.svg?palette=github-dark&color_snake=${{ steps.render.outputs.snake_dark }}&color_dots=${{ steps.render.outputs.dots_dark }}
+
+      - name: Publish updated SVGs to output branch
+        if: steps.parse.outputs.valid == 'true' && steps.render.outputs.changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd dist
+          git init -b output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: update interactive visuals (rev ${{ steps.render.outputs.rev }})"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:output
+
+      - name: Commit updated state and README to main
+        if: steps.parse.outputs.valid == 'true' && steps.render.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state.json README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: profile action ${{ steps.parse.outputs.cmd }} [skip ci]"
+            git push origin HEAD:main
+          fi
+
+      - name: Close trigger issue
+        if: steps.parse.outputs.valid == 'true' && github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue close "$ISSUE_NUMBER" --reason completed
