@@ -1,17 +1,61 @@
 {
   "palette": "swiss",
   "tiles": [
-    {"kind": 6, "rot": 0, "tone": "bone"},
-    {"kind": 0, "rot": 0, "tone": "ink"},
-    {"kind": 4, "rot": 0, "tone": "c1"},
-    {"kind": 1, "rot": 0, "tone": "stone"},
-    {"kind": 2, "rot": 0, "tone": "stone"},
-    {"kind": 5, "rot": 0, "tone": "c2"},
-    {"kind": 7, "rot": 0, "tone": "bone"},
-    {"kind": 3, "rot": 0, "tone": "ink"},
-    {"kind": 1, "rot": 2, "tone": "ink"},
-    {"kind": 3, "rot": 1, "tone": "bone"},
-    {"kind": 6, "rot": 1, "tone": "c3"}
+    {
+      "kind": 6,
+      "rot": 0,
+      "tone": "bone"
+    },
+    {
+      "kind": 0,
+      "rot": 0,
+      "tone": "ink"
+    },
+    {
+      "kind": 4,
+      "rot": 0,
+      "tone": "c1"
+    },
+    {
+      "kind": 1,
+      "rot": 0,
+      "tone": "stone"
+    },
+    {
+      "kind": 2,
+      "rot": 1,
+      "tone": "stone"
+    },
+    {
+      "kind": 5,
+      "rot": 0,
+      "tone": "c2"
+    },
+    {
+      "kind": 7,
+      "rot": 0,
+      "tone": "bone"
+    },
+    {
+      "kind": 3,
+      "rot": 0,
+      "tone": "ink"
+    },
+    {
+      "kind": 1,
+      "rot": 2,
+      "tone": "ink"
+    },
+    {
+      "kind": 3,
+      "rot": 1,
+      "tone": "bone"
+    },
+    {
+      "kind": 6,
+      "rot": 1,
+      "tone": "c3"
+    }
   ],
-  "rev": 30
+  "rev": 31
 }
