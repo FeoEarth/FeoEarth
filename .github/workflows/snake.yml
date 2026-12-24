@@ -10,6 +10,7 @@ on:
     paths:
       - ".github/workflows/snake.yml"
       - "scripts/**"
+      - "state.json"
 
 concurrency:
   group: profile-output
@@ -26,15 +27,16 @@ jobs:
       - name: Checkout main
         uses: actions/checkout@v4
 
-      - name: Render dynamic profile SVGs
+      - name: Render Bauhaus kinetic SVGs
         id: render
         run: |
           python3 scripts/render_profile.py \
             --state state.json \
             --out-dir dist \
-            --readme README.md
+            --readme README.md \
+            --write-readme
 
-      - name: Generate theme-matched contribution snake SVGs
+      - name: Generate palette-matched contribution snake SVGs
         uses: Platane/snk/svg-only@v3
         with:
           github_user_name: ${{ github.repository_owner }}
@@ -43,7 +45,7 @@ jobs:
             dist/github-contribution-grid-snake.svg?palette=github-light&color_snake=${{ steps.render.outputs.snake_light }}&color_dots=${{ steps.render.outputs.dots_light }}
             dist/github-contribution-grid-snake-dark.svg?palette=github-dark&color_snake=${{ steps.render.outputs.snake_dark }}&color_dots=${{ steps.render.outputs.dots_dark }}
 
-      - name: Publish assets to output branch
+      - name: Publish assets to output branch FIRST (atomic, no 404 window)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -52,5 +54,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "chore: refresh profile visuals"
+          git commit -m "chore: refresh kinetic profile visuals (rev ${{ steps.render.outputs.rev }})"
           git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:output
+
+      - name: Sync README.md on main AFTER output branch is live
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync README rev ${{ steps.render.outputs.rev }} [skip ci]"
+            git push origin HEAD:main
+          fi

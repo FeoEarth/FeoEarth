@@ -1,6 +1,7 @@
 {
-  "theme": "cyber",
-  "satellites": 5,
+  "palette": "bauhaus",
+  "toy": "cradle",
+  "blocks": 6,
   "board": [
     [0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0],
@@ -12,5 +13,5 @@
   "last_move": [4, 3],
   "winner": 0,
   "win_cells": [],
-  "rev": 1
+  "rev": 10
 }

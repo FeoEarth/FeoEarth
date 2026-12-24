@@ -1,19 +1,16 @@
 #!/usr/bin/env python3
 """
-Zero-text, interactive sci-fi GitHub Profile generator for FeoEarth/FeoEarth.
+Zero-text, pure-flat Bauhaus / Kinetic Physics Toy GitHub Profile engine for FeoEarth/FeoEarth.
 
-Handles:
-- Interactive actions from GitHub Issues:
-    core:<solar|cyber|matrix|void>
-    orbit:launch
-    c4:<0..6>
-    c4:reset
-- Connect-4 minimax AI opponent
-- Dynamic animated SVG generation (zero <text> elements):
-    hero.svg, divider.svg, connect4.svg,
-    btn-core-*.svg, btn-launch.svg, btn-drop-*.svg, btn-reset.svg,
-    portal-trigger.svg, portal-wormhole.svg
-- Cache-busted zero-text README.md generation
+Strict aesthetic constraints:
+- ZERO <text> elements anywhere
+- ZERO gradients, ZERO blurs, ZERO glows — pure architectural flat pigments & crisp strokes
+- True Light (warm museum paper) & Dark (matte architectural charcoal) adaptive SVGs
+- Real interactive controls via GitHub Issues:
+    toy:<cradle|wave|ripples|gears>
+    pal:<bauhaus|monolith|botanical|cobalt>
+    block:add
+    c4:<0..6|reset>
 """
 
 from __future__ import annotations
@@ -28,120 +25,121 @@ from typing import Any
 REPO = "FeoEarth/FeoEarth"
 ROWS = 6
 COLS = 7
-MAX_SATELLITES = 24
+MAX_BLOCKS = 12
 
-THEMES: dict[str, dict[str, str]] = {
-    "cyber": {
-        "bg0": "#050712",
-        "bg1": "#0b1126",
-        "bg2": "#130b24",
-        "rim": "#1f2e52",
-        "primary": "#00f0ff",
-        "secondary": "#ff2a85",
-        "tertiary": "#8b5cf6",
-        "planet0": "#7cf7ff",
-        "planet1": "#0ea5e9",
-        "planet2": "#4338ca",
-        "planet3": "#1e1b4b",
-        "ring1": "#00f0ff",
-        "ring2": "#ff2a85",
-        "grid": "#00f0ff",
-        "p1": "#00f0ff",
-        "p1_hi": "#c8fbff",
-        "p1_dark": "#0284c7",
-        "p2": "#ff2a85",
-        "p2_hi": "#ffc4dd",
-        "p2_dark": "#9d174d",
-        "snake_light": "#0284c7",
-        "snake_dark": "#00f0ff",
-        "dots_light": "#ebedf0,#bae6fd,#38bdf8,#0284c7,#0369a1",
-        "dots_dark": "#161b22,#0c2d48,#0e5a8a,#00a8e8,#00f0ff",
+TOY_ORDER = ["cradle", "wave", "ripples", "gears"]
+PALETTE_ORDER = ["bauhaus", "monolith", "botanical", "cobalt"]
+
+PALETTES: dict[str, dict[str, dict[str, str]]] = {
+    "bauhaus": {
+        "light": {
+            "paper": "#F6F3EC",
+            "surface": "#EFEAE0",
+            "ink": "#141414",
+            "muted": "#C9C3B6",
+            "c1": "#E6392E",  # Vermilion
+            "c2": "#1F4EE8",  # Ultramarine
+            "c3": "#F2C12E",  # Cadmium Yellow
+            "c4": "#141414",
+            "snake": "#E6392E",
+            "dots": "#E8E3D8,#F6D776,#6C8EF5,#1F4EE8,#141414",
+        },
+        "dark": {
+            "paper": "#131417",
+            "surface": "#1C1E23",
+            "ink": "#EAE6DD",
+            "muted": "#343740",
+            "c1": "#EF4B3F",
+            "c2": "#3B6EFF",
+            "c3": "#F5CA3D",
+            "c4": "#EAE6DD",
+            "snake": "#EF4B3F",
+            "dots": "#1E2026,#3B3522,#1E336E,#3B6EFF,#F5CA3D",
+        },
     },
-    "solar": {
-        "bg0": "#0c0608",
-        "bg1": "#1c0b0e",
-        "bg2": "#140914",
-        "rim": "#4a1f1d",
-        "primary": "#ff7849",
-        "secondary": "#ffd166",
-        "tertiary": "#ff3d5a",
-        "planet0": "#ffe0b2",
-        "planet1": "#ff6b35",
-        "planet2": "#c81d25",
-        "planet3": "#4a0e17",
-        "ring1": "#ff9e64",
-        "ring2": "#ffd166",
-        "grid": "#ff6b35",
-        "p1": "#ff7849",
-        "p1_hi": "#ffe4d6",
-        "p1_dark": "#b91c1c",
-        "p2": "#ffd166",
-        "p2_hi": "#fff8db",
-        "p2_dark": "#b45309",
-        "snake_light": "#ea580c",
-        "snake_dark": "#ff7849",
-        "dots_light": "#ebedf0,#fed7aa,#fb923c,#ea580c,#9a3412",
-        "dots_dark": "#161b22,#431407,#9a3412,#ea580c,#ff7849",
+    "monolith": {
+        "light": {
+            "paper": "#F4F4F0",
+            "surface": "#E8E8E2",
+            "ink": "#121212",
+            "muted": "#C4C4BC",
+            "c1": "#E1251B",  # Signal Red
+            "c2": "#121212",  # Carbon Ink
+            "c3": "#8A8A82",  # Concrete
+            "c4": "#D4D4CC",
+            "snake": "#E1251B",
+            "dots": "#E4E4DE,#BDBDB5,#7C7C75,#3C3C39,#121212",
+        },
+        "dark": {
+            "paper": "#111112",
+            "surface": "#1A1A1D",
+            "ink": "#EDEDEA",
+            "muted": "#323236",
+            "c1": "#F0362B",
+            "c2": "#EDEDEA",
+            "c3": "#7A7A76",
+            "c4": "#424246",
+            "snake": "#F0362B",
+            "dots": "#1C1C1F,#36363A,#626268,#A6A6AA,#EDEDEA",
+        },
     },
-    "matrix": {
-        "bg0": "#030b07",
-        "bg1": "#071a11",
-        "bg2": "#05141a",
-        "rim": "#16402b",
-        "primary": "#00ff88",
-        "secondary": "#00e5ff",
-        "tertiary": "#a3e635",
-        "planet0": "#bbf7d0",
-        "planet1": "#10b981",
-        "planet2": "#047857",
-        "planet3": "#052e16",
-        "ring1": "#00ff88",
-        "ring2": "#00e5ff",
-        "grid": "#00ff88",
-        "p1": "#00ff88",
-        "p1_hi": "#d1fae5",
-        "p1_dark": "#047857",
-        "p2": "#00e5ff",
-        "p2_hi": "#cffafe",
-        "p2_dark": "#0369a1",
-        "snake_light": "#16a34a",
-        "snake_dark": "#00ff88",
-        "dots_light": "#ebedf0,#9be9a8,#40c463,#30a14e,#216e39",
-        "dots_dark": "#161b22,#0e4429,#006d32,#26a641,#39d353",
+    "botanical": {
+        "light": {
+            "paper": "#F3EFE6",
+            "surface": "#E8E1D3",
+            "ink": "#1B241E",
+            "muted": "#C7BFA9",
+            "c1": "#D95D39",  # Terracotta
+            "c2": "#1E6B52",  # Deep Pine
+            "c3": "#E6AC38",  # Ochre
+            "c4": "#1B241E",
+            "snake": "#D95D39",
+            "dots": "#E5DEC9,#B7D4C5,#69A88D,#1E6B52,#134535",
+        },
+        "dark": {
+            "paper": "#121614",
+            "surface": "#1A201D",
+            "ink": "#E9E4D8",
+            "muted": "#313B35",
+            "c1": "#E46D4A",
+            "c2": "#2FA17B",
+            "c3": "#EEB848",
+            "c4": "#E9E4D8",
+            "snake": "#E46D4A",
+            "dots": "#1B221E,#193D30,#236950,#2FA17B,#8ADBBF",
+        },
     },
-    "void": {
-        "bg0": "#070512",
-        "bg1": "#150b29",
-        "bg2": "#0c1026",
-        "rim": "#3b2266",
-        "primary": "#c084fc",
-        "secondary": "#f59e0b",
-        "tertiary": "#38bdf8",
-        "planet0": "#f3e8ff",
-        "planet1": "#a855f7",
-        "planet2": "#581c87",
-        "planet3": "#1e0b36",
-        "ring1": "#c084fc",
-        "ring2": "#f59e0b",
-        "grid": "#a855f7",
-        "p1": "#c084fc",
-        "p1_hi": "#f3e8ff",
-        "p1_dark": "#6b21a8",
-        "p2": "#f59e0b",
-        "p2_hi": "#fef3c7",
-        "p2_dark": "#b45309",
-        "snake_light": "#9333ea",
-        "snake_dark": "#c084fc",
-        "dots_light": "#ebedf0,#e9d5ff,#c084fc,#9333ea,#6b21a8",
-        "dots_dark": "#161b22,#2e1065,#581c87,#9333ea,#c084fc",
+    "cobalt": {
+        "light": {
+            "paper": "#F2F4F8",
+            "surface": "#E4E9F2",
+            "ink": "#0E162B",
+            "muted": "#BDC6D8",
+            "c1": "#0035C5",  # Klein Blue
+            "c2": "#FF5630",  # Vermilion Orange
+            "c3": "#BFE03B",  # Acid Chartreuse
+            "c4": "#0E162B",
+            "snake": "#FF5630",
+            "dots": "#E2E7F0,#B3C6FA,#5C85F6,#0035C5,#001F78",
+        },
+        "dark": {
+            "paper": "#0E121C",
+            "surface": "#161C2B",
+            "ink": "#EDF1FA",
+            "muted": "#2D374F",
+            "c1": "#3366FF",
+            "c2": "#FF6847",
+            "c3": "#CBEB47",
+            "c4": "#EDF1FA",
+            "snake": "#FF6847",
+            "dots": "#171E2E,#182D66,#2248B3,#3366FF,#8AA8FF",
+        },
     },
 }
 
-THEME_ORDER = ["cyber", "solar", "matrix", "void"]
-
 
 # ---------------------------------------------------------------------------
-# Connect-4 Game Logic + Minimax AI
+# Connect-4 Logic + Minimax AI
 # ---------------------------------------------------------------------------
 
 def empty_board() -> list[list[int]]:
@@ -163,13 +161,12 @@ def drop_piece(board: list[list[int]], col: int, player: int) -> int | None:
 
 
 def find_winner(board: list[list[int]]) -> tuple[int, list[list[int]]]:
-    directions = [(0, 1), (1, 0), (1, 1), (1, -1)]
     for r in range(ROWS):
         for c in range(COLS):
             p = board[r][c]
             if p == 0:
                 continue
-            for dr, dc in directions:
+            for dr, dc in [(0, 1), (1, 0), (1, 1), (1, -1)]:
                 cells = [[r + i * dr, c + i * dc] for i in range(4)]
                 if all(0 <= nr < ROWS and 0 <= nc < COLS and board[nr][nc] == p for nr, nc in cells):
                     return p, cells
@@ -197,10 +194,7 @@ def _score_window(win: list[int], ai: int, opp: int) -> int:
 
 def _evaluate(board: list[list[int]], ai: int = 2) -> int:
     opp = 1 if ai == 2 else 2
-    score = 0
-    center = [board[r][COLS // 2] for r in range(ROWS)]
-    score += center.count(ai) * 4
-
+    score = [board[r][COLS // 2] for r in range(ROWS)].count(ai) * 4
     for r in range(ROWS):
         for c in range(COLS - 3):
             score += _score_window([board[r][c + i] for i in range(4)], ai, opp)
@@ -235,8 +229,7 @@ def _minimax(board: list[list[int]], depth: int, alpha: int, beta: int, maximizi
             _, score = _minimax(board, depth - 1, alpha, beta, False)
             board[r][col] = 0
             if score > value:
-                value = score
-                best_col = col
+                value, best_col = score, col
             alpha = max(alpha, value)
             if alpha >= beta:
                 break
@@ -249,8 +242,7 @@ def _minimax(board: list[list[int]], depth: int, alpha: int, beta: int, maximizi
             _, score = _minimax(board, depth - 1, alpha, beta, True)
             board[r][col] = 0
             if score < value:
-                value = score
-                best_col = col
+                value, best_col = score, col
             beta = min(beta, value)
             if alpha >= beta:
                 break
@@ -258,21 +250,25 @@ def _minimax(board: list[list[int]], depth: int, alpha: int, beta: int, maximizi
 
 
 def apply_action(state: dict[str, Any], raw_action: str) -> tuple[bool, bool]:
-    """Apply an allowlisted interaction action. Returns (changed, theme_changed)."""
     action = raw_action.strip().lower()
     changed = False
-    theme_changed = False
+    palette_changed = False
 
-    if action.startswith("core:"):
-        target = action.split(":", 1)[1].strip()
-        if target in THEMES:
-            if state["theme"] != target:
-                state["theme"] = target
-                theme_changed = True
+    if action.startswith("toy:"):
+        toy = action.split(":", 1)[1].strip()
+        if toy in TOY_ORDER:
+            state["toy"] = toy
             changed = True
-    elif action == "orbit:launch":
-        sats = int(state.get("satellites", 5))
-        state["satellites"] = 1 if sats >= MAX_SATELLITES else sats + 1
+    elif action.startswith("pal:"):
+        pal = action.split(":", 1)[1].strip()
+        if pal in PALETTES:
+            if state["palette"] != pal:
+                state["palette"] = pal
+                palette_changed = True
+            changed = True
+    elif action == "block:add":
+        b = int(state.get("blocks", 6))
+        state["blocks"] = 1 if b >= MAX_BLOCKS else b + 1
         changed = True
     elif action == "c4:reset":
         state["board"] = empty_board()
@@ -285,7 +281,6 @@ def apply_action(state: dict[str, Any], raw_action: str) -> tuple[bool, bool]:
         if arg.isdigit():
             col = int(arg)
             if 0 <= col < COLS:
-                # Auto-reset if game already finished so clicking a column starts a fresh match seamlessly
                 if state.get("winner", 0) != 0:
                     state["board"] = empty_board()
                     state["winner"] = 0
@@ -310,940 +305,816 @@ def apply_action(state: dict[str, Any], raw_action: str) -> tuple[bool, bool]:
                     changed = True
 
     if changed:
-        state["rev"] = int(state.get("rev", 1)) + 1
-    return changed, theme_changed
+        state["rev"] = int(state.get("rev", 10)) + 1
+    return changed, palette_changed
 
 
 # ---------------------------------------------------------------------------
-# SVG Helpers (ZERO <text> elements anywhere!)
+# Panel 1 Sub-Sculptures (Pure Flat Geometry, True Physics Curves!)
 # ---------------------------------------------------------------------------
 
-def twinkle_star(cx: float, cy: float, r: float, color: str, peak: float, dur: float, begin: float) -> str:
-    inner = r * 0.22
-    pts = [
-        (0, -r), (inner, -inner), (r, 0), (inner, inner),
-        (0, r), (-inner, inner), (-r, 0), (-inner, -inner),
-    ]
-    d = "M " + " L ".join(f"{x:.2f} {y:.2f}" for x, y in pts) + " Z"
-    low = max(0.12, peak * 0.2)
-    return (
-        f'<g transform="translate({cx:.1f} {cy:.1f})">'
-        f'<path d="{d}" fill="{color}" opacity="{peak:.2f}">'
-        f'<animate attributeName="opacity" values="{low:.2f};{peak:.2f};{low:.2f}" dur="{dur:.2f}s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
-        f'<animateTransform attributeName="transform" type="scale" values="0.68;1.15;0.68" dur="{dur:.2f}s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
-        f'</path></g>'
+def _toy_cradle(p: dict[str, str], x0: int, y0: int, w: int, h: int) -> str:
+    """Authentic Newton's Cradle with realistic gravity splines & geometric impact rings."""
+    cx = x0 + w // 2
+    bar_y = y0 + 58
+    rod_len = 152
+    r = 22
+    spacing = r * 2  # touching spheres!
+    ball_y = bar_y + rod_len
+
+    xs = [cx + (i - 2) * spacing for i in range(5)]
+    # Top mounting bar + architectural frame posts
+    frame = (
+        f'<line x1="{cx-156}" y1="{bar_y}" x2="{cx+156}" y2="{bar_y}" stroke="{p["ink"]}" stroke-width="4" stroke-linecap="square"/>'
+        f'<line x1="{cx-144}" y1="{bar_y}" x2="{cx-162}" y2="{y0+h-26}" stroke="{p["ink"]}" stroke-width="2"/>'
+        f'<line x1="{cx+144}" y1="{bar_y}" x2="{cx+162}" y2="{y0+h-26}" stroke="{p["ink"]}" stroke-width="2"/>'
+        f'<line x1="{cx-176}" y1="{y0+h-26}" x2="{cx+176}" y2="{y0+h-26}" stroke="{p["ink"]}" stroke-width="3"/>'
+        # Subtle dashed pendulum arc guide
+        f'<path d="M {xs[0]-115} {ball_y-48} A {rod_len} {rod_len} 0 0 0 {xs[0]} {ball_y}" fill="none" stroke="{p["muted"]}" stroke-width="1.4" stroke-dasharray="4 6"/>'
+        f'<path d="M {xs[4]} {ball_y} A {rod_len} {rod_len} 0 0 0 {xs[4]+115} {ball_y-48}" fill="none" stroke="{p["muted"]}" stroke-width="1.4" stroke-dasharray="4 6"/>'
     )
 
-
-def shooting_star(x1: float, y1: float, x2: float, y2: float, color: str, grad_id: str, dur: float, begin: float) -> str:
-    dx, dy = x2 - x1, y2 - y1
-    dist = math.hypot(dx, dy)
-    tx, ty = -dx / dist * 110, -dy / dist * 110
-    return (
-        f'<defs><linearGradient id="{grad_id}" x1="{tx:.1f}" y1="{ty:.1f}" x2="0" y2="0" gradientUnits="userSpaceOnUse">'
-        f'<stop offset="0%" stop-color="{color}" stop-opacity="0"/>'
-        f'<stop offset="100%" stop-color="{color}" stop-opacity="0.95"/>'
-        f'</linearGradient></defs>'
-        f'<g opacity="0">'
-        f'<animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;0.76;0.79;0.87;1" dur="{dur:.1f}s" begin="{begin:.1f}s" repeatCount="indefinite"/>'
-        f'<animateTransform attributeName="transform" type="translate" '
-        f'values="{x1:.1f} {y1:.1f};{x1:.1f} {y1:.1f};{x2:.1f} {y2:.1f};{x2:.1f} {y2:.1f}" '
-        f'keyTimes="0;0.76;0.88;1" dur="{dur:.1f}s" begin="{begin:.1f}s" repeatCount="indefinite"/>'
-        f'<line x1="{tx:.1f}" y1="{ty:.1f}" x2="0" y2="0" stroke="url(#{grad_id})" stroke-width="2.2" stroke-linecap="round"/>'
-        f'<circle cx="0" cy="0" r="2.6" fill="#ffffff"/>'
-        f'<circle cx="0" cy="0" r="6" fill="{color}" opacity="0.45"/>'
-        f'</g>'
-    )
-
-
-def orbit_satellite(
-    cx: float, cy: float, rx: float, ry: float, angle_deg: float,
-    color: str, size: float, dur: float, phase: float, front: bool, shape: str = "diamond"
-) -> str:
-    steps = 44
-    coords = []
-    ops = []
-    rad = math.radians(angle_deg)
-    ca, sa = math.cos(rad), math.sin(rad)
-    for i in range(steps + 1):
-        t = (i / steps + phase) * 2 * math.pi
-        lx = rx * math.cos(t)
-        ly = ry * math.sin(t)
-        gx = cx + lx * ca - ly * sa
-        gy = cy + lx * sa + ly * ca
-        coords.append(f"{gx:.1f} {gy:.1f}")
-        is_front = math.sin(t) >= 0
-        ops.append("1" if is_front == front else "0")
-
-    if shape == "cube":
-        s2 = size / 2
-        body = (
-            f'<g><animateTransform attributeName="transform" type="rotate" values="0;360" dur="7s" repeatCount="indefinite"/>'
-            f'<rect x="{-s2:.1f}" y="{-s2:.1f}" width="{size:.1f}" height="{size:.1f}" rx="{size*0.28:.1f}" fill="{color}"/>'
-            f'<rect x="{-s2*0.5:.1f}" y="{-s2*0.5:.1f}" width="{size*0.35:.1f}" height="{size*0.35:.1f}" rx="1" fill="#ffffff" opacity="0.55"/>'
+    # 3 center balls (subtle micro-tremor on impact)
+    center_colors = [p["c3"], p["surface"], p["c3"]]
+    centers = []
+    for idx, bx in enumerate(xs[1:4]):
+        fill = center_colors[idx]
+        centers.append(
+            f'<g>'
+            f'<line x1="{bx}" y1="{bar_y}" x2="{bx}" y2="{ball_y-r}" stroke="{p["ink"]}" stroke-width="1.8"/>'
+            f'<circle cx="{bx}" cy="{bar_y}" r="3.5" fill="{p["ink"]}"/>'
+            f'<circle cx="{bx}" cy="{ball_y}" r="{r}" fill="{fill}" stroke="{p["ink"]}" stroke-width="2.4"/>'
+            f'<circle cx="{bx}" cy="{ball_y}" r="5" fill="{p["ink"]}"/>'
             f'</g>'
         )
-    elif shape == "orb":
-        body = (
-            f'<circle cx="0" cy="0" r="{size*0.52:.1f}" fill="{color}"/>'
-            f'<circle cx="{-size*0.16:.1f}" cy="{-size*0.16:.1f}" r="{size*0.18:.1f}" fill="#ffffff" opacity="0.7"/>'
-        )
-    else:
-        s = size * 0.65
-        body = (
-            f'<polygon points="0,{-s:.1f} {s*0.75:.1f},0 0,{s:.1f} {-s*0.75:.1f},0" fill="{color}"/>'
-            f'<circle cx="0" cy="0" r="{size*0.2:.1f}" fill="#ffffff" opacity="0.85"/>'
-        )
 
-    return (
-        f'<g opacity="{ops[0]}">'
-        f'<animate attributeName="opacity" values="{";".join(ops)}" dur="{dur:.1f}s" repeatCount="indefinite" calcMode="discrete"/>'
-        f'<animateTransform attributeName="transform" type="translate" values="{";".join(coords)}" dur="{dur:.1f}s" repeatCount="indefinite"/>'
-        f'<circle cx="0" cy="0" r="{size*1.25:.1f}" fill="{color}" opacity="0.26"/>'
-        f'{body}'
-        f'</g>'
-    )
-
-
-# ---------------------------------------------------------------------------
-# 1. Giant Sci-Fi Cosmic Planet Core Hero SVG (900 x 440)
-# ---------------------------------------------------------------------------
-
-def render_hero(state: dict[str, Any]) -> str:
-    t = THEMES[state["theme"]]
-    sats = max(1, min(MAX_SATELLITES, int(state.get("satellites", 5))))
-    w, h = 900, 440
-    cx, cy, pr = 450, 212, 86
-
-    # Perspective wireframe grid near bottom horizon
-    grid_lines = []
-    hy = 328
-    # Horizontal perspective lines
-    for i, frac in enumerate([0.0, 0.14, 0.31, 0.52, 0.77, 1.0]):
-        y = hy + frac * (h - hy - 14)
-        op = 0.08 + frac * 0.18
-        grid_lines.append(f'<line x1="20" y1="{y:.1f}" x2="{w-20}" y2="{y:.1f}" stroke="{t["grid"]}" stroke-width="1" opacity="{op:.2f}"/>')
-    # Converging radial lines
-    for i in range(-8, 9):
-        x_top = cx + i * 34
-        x_bot = cx + i * 112
-        grid_lines.append(f'<line x1="{x_top:.1f}" y1="{hy}" x2="{x_bot:.1f}" y2="{h-10}" stroke="{t["grid"]}" stroke-width="1" opacity="0.14"/>')
-
-    # Stars & dust
-    stars = [
-        (78, 66, 6.5, t["primary"], 0.92, 3.2, 0.1),
-        (134, 174, 4.5, "#ffffff", 0.78, 4.1, 1.2),
-        (188, 98, 8.0, t["secondary"], 0.90, 3.6, 0.5),
-        (246, 266, 5.0, t["tertiary"], 0.80, 3.9, 1.8),
-        (286, 58, 4.2, "#ffffff", 0.75, 2.8, 0.4),
-        (618, 62, 7.2, t["primary"], 0.92, 3.4, 0.9),
-        (668, 256, 5.2, t["secondary"], 0.82, 4.0, 1.6),
-        (718, 114, 8.2, "#ffffff", 0.95, 3.1, 2.1),
-        (784, 194, 4.8, t["tertiary"], 0.85, 3.7, 0.3),
-        (828, 76, 6.0, t["primary"], 0.88, 4.3, 1.4),
-        (96, 286, 5.2, t["secondary"], 0.72, 3.5, 2.3),
-        (806, 286, 5.5, t["primary"], 0.75, 3.8, 0.7),
-    ]
-    stars_svg = "".join(twinkle_star(*s) for s in stars)
-
-    dust_pts = [
-        (54, 128, 1.4), (112, 42, 1.2), (164, 232, 1.5), (218, 148, 1.3),
-        (268, 304, 1.2), (334, 44, 1.4), (566, 46, 1.3), (642, 144, 1.5),
-        (694, 294, 1.2), (754, 62, 1.4), (846, 148, 1.6), (854, 246, 1.3),
-        (388, 36, 1.1), (518, 38, 1.2), (312, 118, 1.3), (596, 122, 1.2),
-    ]
-    dust_svg = "".join(
-        f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ffffff" opacity="0.38"/>'
-        for x, y, r in dust_pts
-    )
-
-    # Radar / Sonar Concentric Rings + Rotating Sweep behind planet
-    radar_svg = (
-        f'<g opacity="0.45">'
-        f'<circle cx="{cx}" cy="{cy}" r="134" fill="none" stroke="{t["primary"]}" stroke-width="1" stroke-dasharray="4 8" opacity="0.45"/>'
-        f'<circle cx="{cx}" cy="{cy}" r="176" fill="none" stroke="{t["primary"]}" stroke-width="1" stroke-dasharray="2 10" opacity="0.30">'
-        f'<animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" dur="60s" repeatCount="indefinite"/>'
-        f'</circle>'
-        f'<circle cx="{cx}" cy="{cy}" r="110" fill="none" stroke="{t["primary"]}" stroke-width="1.5" opacity="0">'
-        f'<animate attributeName="r" values="88;195" dur="4.2s" repeatCount="indefinite"/>'
-        f'<animate attributeName="opacity" values="0.55;0" dur="4.2s" repeatCount="indefinite"/>'
-        f'</circle>'
-        f'<circle cx="{cx}" cy="{cy}" r="110" fill="none" stroke="{t["secondary"]}" stroke-width="1.2" opacity="0">'
-        f'<animate attributeName="r" values="88;195" dur="4.2s" begin="2.1s" repeatCount="indefinite"/>'
-        f'<animate attributeName="opacity" values="0.45;0" dur="4.2s" begin="2.1s" repeatCount="indefinite"/>'
-        f'</circle>'
-        # Sweeping radar wedge
+    # Left ball (c1) swings out 0..0.5, rests 0.5..1.0
+    # Gravity spline: decelerate going out (0.2, 0.85, 0.4, 1), accelerate falling in (0.6, 0, 0.8, 0.15)
+    left_ball = (
         f'<g>'
-        f'<animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" dur="9s" repeatCount="indefinite"/>'
-        f'<path d="M {cx} {cy} L {cx} {cy-174} A 174 174 0 0 1 {cx+123} {cy-123} Z" fill="url(#radarSweep)" opacity="0.42"/>'
-        f'<line x1="{cx}" y1="{cy}" x2="{cx}" y2="{cy-174}" stroke="{t["primary"]}" stroke-width="1.4" opacity="0.65"/>'
-        f'</g>'
-        f'</g>'
-    )
-
-    # Dual Tilted Gyroscopic Rings (back halves & front halves)
-    r1x, r1y, a1 = 178, 38, -16
-    r2x, r2y, a2 = 148, 30, 22
-    back_rings = (
-        f'<g transform="rotate({a1} {cx} {cy})">'
-        f'<path d="M {cx+r1x} {cy} A {r1x} {r1y} 0 0 0 {cx-r1x} {cy}" fill="none" stroke="{t["ring1"]}" stroke-width="6" stroke-linecap="round" opacity="0.34"/>'
-        f'<path d="M {cx+r1x+14} {cy} A {r1x+14} {r1y+5} 0 0 0 {cx-r1x-14} {cy}" fill="none" stroke="{t["ring1"]}" stroke-width="1.6" stroke-dasharray="8 12" opacity="0.40"/>'
-        f'</g>'
-        f'<g transform="rotate({a2} {cx} {cy})">'
-        f'<path d="M {cx+r2x} {cy} A {r2x} {r2y} 0 0 0 {cx-r2x} {cy}" fill="none" stroke="{t["ring2"]}" stroke-width="3.5" stroke-linecap="round" opacity="0.32"/>'
-        f'</g>'
-    )
-    front_rings = (
-        f'<g transform="rotate({a1} {cx} {cy})">'
-        f'<path d="M {cx+r1x} {cy} A {r1x} {r1y} 0 0 1 {cx-r1x} {cy}" fill="none" stroke="url(#ringGlow1)" stroke-width="6.5" stroke-linecap="round" opacity="0.88"/>'
-        f'<path d="M {cx+r1x+14} {cy} A {r1x+14} {r1y+5} 0 0 1 {cx-r1x-14} {cy}" fill="none" stroke="{t["ring1"]}" stroke-width="1.8" stroke-dasharray="8 12" opacity="0.72"/>'
-        f'</g>'
-        f'<g transform="rotate({a2} {cx} {cy})">'
-        f'<path d="M {cx+r2x} {cy} A {r2x} {r2y} 0 0 1 {cx-r2x} {cy}" fill="none" stroke="url(#ringGlow2)" stroke-width="4" stroke-linecap="round" opacity="0.82"/>'
+        f'<animateTransform attributeName="transform" type="rotate" '
+        f'values="0 {xs[0]} {bar_y}; 44 {xs[0]} {bar_y}; 0 {xs[0]} {bar_y}; 0 {xs[0]} {bar_y}" '
+        f'keyTimes="0; 0.25; 0.5; 1" '
+        f'calcMode="spline" keySplines="0.22 0.88 0.36 1; 0.64 0 0.78 0.12; 0 0 1 1" '
+        f'dur="2.8s" begin="-0.35s" repeatCount="indefinite"/>'
+        f'<line x1="{xs[0]}" y1="{bar_y}" x2="{xs[0]}" y2="{ball_y-r}" stroke="{p["ink"]}" stroke-width="1.8"/>'
+        f'<circle cx="{xs[0]}" cy="{bar_y}" r="3.5" fill="{p["ink"]}"/>'
+        f'<circle cx="{xs[0]}" cy="{ball_y}" r="{r}" fill="{p["c1"]}" stroke="{p["ink"]}" stroke-width="2.4"/>'
+        f'<path d="M {xs[0]-r} {ball_y} A {r} {r} 0 0 1 {xs[0]} {ball_y-r} L {xs[0]} {ball_y} Z" fill="{p["paper"]}" opacity="0.25"/>'
         f'</g>'
     )
 
-    # Dynamic visitor-launched satellites across 3 nested orbital tracks
-    orbit_tracks = [
-        (222, 54, -14, 13.0, t["primary"], 13, "cube"),
-        (194, 44, 22, 10.5, t["secondary"], 11, "diamond"),
-        (252, 66, -5, 16.5, t["tertiary"], 12, "orb"),
+    # Right ball (c2) rests 0..0.5, swings out 0.5..1.0
+    right_ball = (
+        f'<g>'
+        f'<animateTransform attributeName="transform" type="rotate" '
+        f'values="0 {xs[4]} {bar_y}; 0 {xs[4]} {bar_y}; -44 {xs[4]} {bar_y}; 0 {xs[4]} {bar_y}" '
+        f'keyTimes="0; 0.5; 0.75; 1" '
+        f'calcMode="spline" keySplines="0 0 1 1; 0.22 0.88 0.36 1; 0.64 0 0.78 0.12" '
+        f'dur="2.8s" begin="-0.35s" repeatCount="indefinite"/>'
+        f'<line x1="{xs[4]}" y1="{bar_y}" x2="{xs[4]}" y2="{ball_y-r}" stroke="{p["ink"]}" stroke-width="1.8"/>'
+        f'<circle cx="{xs[4]}" cy="{bar_y}" r="3.5" fill="{p["ink"]}"/>'
+        f'<circle cx="{xs[4]}" cy="{ball_y}" r="{r}" fill="{p["c2"]}" stroke="{p["ink"]}" stroke-width="2.4"/>'
+        f'<rect x="{xs[4]-6}" y="{ball_y-6}" width="12" height="12" fill="{p["paper"]}"/>'
+        f'</g>'
+    )
+
+    # Crisp geometric impact rings flashing at t=0.5 (left hit) and t=0.0 (right hit)
+    impacts = (
+        f'<circle cx="{xs[0]+r}" cy="{ball_y}" r="4" fill="none" stroke="{p["c1"]}" stroke-width="2" opacity="0">'
+        f'<animate attributeName="r" values="4;4;38;4" keyTimes="0;0.49;0.66;1" dur="2.8s" begin="-0.35s" repeatCount="indefinite"/>'
+        f'<animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.49;0.51;0.66;1" dur="2.8s" begin="-0.35s" repeatCount="indefinite"/>'
+        f'</circle>'
+        f'<circle cx="{xs[4]-r}" cy="{ball_y}" r="4" fill="none" stroke="{p["c2"]}" stroke-width="2" opacity="0">'
+        f'<animate attributeName="r" values="4;38;4;4" keyTimes="0;0.17;0.18;1" dur="2.8s" begin="-0.35s" repeatCount="indefinite"/>'
+        f'<animate attributeName="opacity" values="0.9;0;0;0" keyTimes="0;0.17;0.18;1" dur="2.8s" begin="-0.35s" repeatCount="indefinite"/>'
+        f'</circle>'
+    )
+
+    return frame + impacts + "".join(centers) + left_ball + right_ball
+
+
+def _toy_wave(p: dict[str, str], x0: int, y0: int, w: int, h: int) -> str:
+    """Harmonic Pendulum Wave: 11 flat discs with detuned periods forming morphing sine & helix patterns."""
+    cx = x0 + w // 2
+    cy = y0 + h // 2
+    n = 11
+    cols = [p["c1"], p["c2"], p["c3"], p["ink"]]
+    elems = [
+        f'<line x1="{x0+42}" y1="{cy}" x2="{x0+w-42}" y2="{cy}" stroke="{p["muted"]}" stroke-width="1.4" stroke-dasharray="4 6"/>',
+        f'<line x1="{x0+42}" y1="{y0+46}" x2="{x0+w-42}" y2="{y0+46}" stroke="{p["ink"]}" stroke-width="2.5"/>',
+        f'<line x1="{x0+42}" y1="{y0+h-46}" x2="{x0+w-42}" y2="{y0+h-46}" stroke="{p["ink"]}" stroke-width="2.5"/>',
     ]
-    per_track_counts = [0] * len(orbit_tracks)
-    for i in range(sats):
-        per_track_counts[i % len(orbit_tracks)] += 1
-    per_track_seen = [0] * len(orbit_tracks)
-    sat_backs, sat_fronts = [], []
-    for i in range(sats):
-        ti = i % len(orbit_tracks)
-        rx, ry, ang, dur, col, sz, shp = orbit_tracks[ti]
-        slot = per_track_seen[ti]
-        per_track_seen[ti] += 1
-        total_on_track = max(1, per_track_counts[ti])
-        phase = (slot / total_on_track + ti * 0.21) % 1.0
-        ring_idx = slot // 6
-        rx_i = rx + ring_idx * 16
-        ry_i = ry + ring_idx * 5
-        sat_backs.append(orbit_satellite(cx, cy, rx_i, ry_i, ang, col, sz, dur + ring_idx * 1.6, phase, front=False, shape=shp))
-        sat_fronts.append(orbit_satellite(cx, cy, rx_i, ry_i, ang, col, sz, dur + ring_idx * 1.6, phase, front=True, shape=shp))
-
-    # Planet surface details (holographic latitude grid + drifting plasma ribbons + specular glow)
-    planet_surface = (
-        f'<g clip-path="url(#planetClip)">'
-        # Drifting atmospheric energy bands
-        f'<g opacity="0.24">'
-        f'<animateTransform attributeName="transform" type="translate" values="-46 0;46 0;-46 0" dur="16s" repeatCount="indefinite"/>'
-        f'<rect x="{cx-108}" y="{cy-52}" width="92" height="14" rx="7" fill="#ffffff"/>'
-        f'<rect x="{cx+12}" y="{cy-34}" width="76" height="11" rx="5.5" fill="{t["primary"]}"/>'
-        f'<rect x="{cx-86}" y="{cy+16}" width="112" height="12" rx="6" fill="{t["secondary"]}"/>'
-        f'<rect x="{cx-20}" y="{cy+44}" width="84" height="10" rx="5" fill="#ffffff"/>'
-        f'</g>'
-        # Subtle latitude wireframe arcs
-        f'<ellipse cx="{cx}" cy="{cy-36}" rx="78" ry="12" fill="none" stroke="#ffffff" stroke-width="0.9" opacity="0.18"/>'
-        f'<ellipse cx="{cx}" cy="{cy}" rx="86" ry="16" fill="none" stroke="#ffffff" stroke-width="1.1" opacity="0.22"/>'
-        f'<ellipse cx="{cx}" cy="{cy+36}" rx="78" ry="12" fill="none" stroke="#ffffff" stroke-width="0.9" opacity="0.18"/>'
-        # Terminator shadow crescent
-        f'<path d="M {cx+18} {cy-90} A {pr} {pr} 0 0 1 {cx-70} {cy+58} A {pr+18} {pr+18} 0 0 0 {cx+18} {cy-90} Z" fill="#04050e" opacity="0.46"/>'
-        # Rim light along upper-left edge
-        f'<ellipse cx="{cx-34}" cy="{cy-40}" rx="26" ry="13" transform="rotate(-34 {cx-34} {cy-40})" fill="#ffffff" opacity="0.28"/>'
-        f'<circle cx="{cx}" cy="{cy}" r="{pr-1}" fill="none" stroke="{t["primary"]}" stroke-width="2" opacity="0.45"/>'
-        f'</g>'
-    )
-
-    # Side minimalist animated HUD audio/telemetry bars (purely visual, ZERO text!)
-    left_bars = []
-    right_bars = []
-    heights_l = [18, 34, 24, 46, 28, 38, 16]
-    heights_r = [22, 40, 26, 48, 30, 36, 20]
-    for i, bh in enumerate(heights_l):
-        bx = 44 + i * 12
-        bmin = max(8, bh // 3)
-        dur = 1.6 + (i % 4) * 0.35
-        col = t["primary"] if i % 2 == 0 else t["secondary"]
-        left_bars.append(
-            f'<rect x="{bx}" y="{390-bh}" width="5" height="{bh}" rx="2.5" fill="{col}" opacity="0.72">'
-            f'<animate attributeName="height" values="{bmin};{bh};{bmin}" dur="{dur:.2f}s" begin="{i*0.18:.2f}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="y" values="{390-bmin};{390-bh};{390-bmin}" dur="{dur:.2f}s" begin="{i*0.18:.2f}s" repeatCount="indefinite"/>'
-            f'</rect>'
+    amp = 84
+    for i in range(n):
+        px = x0 + 68 + i * ((w - 136) / (n - 1))
+        # Detuned harmonic period so waves continuously morph between unison, sine, and double-helix
+        dur = 18.0 / (5 + i * 0.45)
+        col = cols[i % len(cols)]
+        r = 12 if i % 2 == 0 else 10
+        elems.append(
+            f'<line x1="{px:.1f}" y1="{y0+46}" x2="{px:.1f}" y2="{y0+h-46}" stroke="{p["muted"]}" stroke-width="1.1"/>'
+            f'<g>'
+            f'<animateTransform attributeName="transform" type="translate" '
+            f'values="0 {-amp}; 0 {amp}; 0 {-amp}" '
+            f'calcMode="spline" keySplines="0.45 0.05 0.55 0.95; 0.45 0.05 0.55 0.95" keyTimes="0;0.5;1" '
+            f'dur="{dur:.3f}s" begin="-3.2s" repeatCount="indefinite"/>'
+            f'<circle cx="{px:.1f}" cy="{cy}" r="{r}" fill="{col}" stroke="{p["ink"]}" stroke-width="2"/>'
+            f'</g>'
         )
-    for i, bh in enumerate(heights_r):
-        bx = w - 44 - (len(heights_r) - i) * 12 + 7
-        bmin = max(8, bh // 3)
-        dur = 1.5 + ((i + 2) % 4) * 0.38
-        col = t["secondary"] if i % 2 == 0 else t["primary"]
-        right_bars.append(
-            f'<rect x="{bx}" y="{390-bh}" width="5" height="{bh}" rx="2.5" fill="{col}" opacity="0.72">'
-            f'<animate attributeName="height" values="{bmin};{bh};{bmin}" dur="{dur:.2f}s" begin="{i*0.21:.2f}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="y" values="{390-bmin};{390-bh};{390-bmin}" dur="{dur:.2f}s" begin="{i*0.21:.2f}s" repeatCount="indefinite"/>'
-            f'</rect>'
+    return "".join(elems)
+
+
+def _toy_ripples(p: dict[str, str], x0: int, y0: int, w: int, h: int) -> str:
+    """Bauhaus Dual-Source Interference Ripple Pool — pure crisp flat geometric wave fronts."""
+    f1x, f1y = x0 + int(w * 0.36), y0 + int(h * 0.50)
+    f2x, f2y = x0 + int(w * 0.64), y0 + int(h * 0.50)
+    elems = []
+    # Subtle architectural crosshairs at focal points
+    elems.append(f'<line x1="{x0+24}" y1="{f1y}" x2="{x0+w-24}" y2="{f1y}" stroke="{p["muted"]}" stroke-width="1.2"/>')
+    elems.append(f'<line x1="{f1x}" y1="{y0+24}" x2="{f1x}" y2="{y0+h-24}" stroke="{p["muted"]}" stroke-width="1.2"/>')
+    elems.append(f'<line x1="{f2x}" y1="{y0+24}" x2="{f2x}" y2="{y0+h-24}" stroke="{p["muted"]}" stroke-width="1.2"/>')
+
+    # Expanding crisp circular waves from left focus (c1)
+    for i in range(6):
+        begin = -(i * 0.7)
+        elems.append(
+            f'<circle cx="{f1x}" cy="{f1y}" r="10" fill="none" stroke="{p["c1"]}" stroke-width="2.2" opacity="0">'
+            f'<animate attributeName="r" values="10;185" dur="4.2s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="opacity" values="0.95;0.95;0" keyTimes="0;0.75;1" dur="4.2s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
+            f'</circle>'
+        )
+    # Expanding crisp circular waves from right focus (c2)
+    for i in range(6):
+        begin = -(i * 0.7 + 0.35)
+        elems.append(
+            f'<circle cx="{f2x}" cy="{f2y}" r="10" fill="none" stroke="{p["c2"]}" stroke-width="2.2" opacity="0">'
+            f'<animate attributeName="r" values="10;185" dur="4.2s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="opacity" values="0.95;0.95;0" keyTimes="0;0.75;1" dur="4.2s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
+            f'</circle>'
+        )
+    # Center focal medallions
+    elems.append(f'<circle cx="{f1x}" cy="{f1y}" r="12" fill="{p["c1"]}" stroke="{p["ink"]}" stroke-width="2.2"/>')
+    elems.append(f'<rect x="{f2x-10}" y="{f2y-10}" width="20" height="20" fill="{p["c2"]}" stroke="{p["ink"]}" stroke-width="2.2"/>')
+    # Central resonance diamond pulsing between the two sources
+    mx = (f1x + f2x) // 2
+    elems.append(
+        f'<g transform="translate({mx} {f1y})">'
+        f'<polygon points="0,-16 16,0 0,16 -16,0" fill="{p["c3"]}" stroke="{p["ink"]}" stroke-width="2.2">'
+        f'<animateTransform attributeName="transform" type="rotate" values="0;90;180;270;360" dur="8.4s" repeatCount="indefinite"/>'
+        f'</polygon></g>'
+    )
+    return f'<g clip-path="url(#toyClip)">{"".join(elems)}</g>'
+
+
+def _gear_path(teeth: int, r_out: float, r_in: float) -> str:
+    pts = []
+    step = 2 * math.pi / teeth
+    for i in range(teeth):
+        a0 = i * step
+        a1 = a0 + step * 0.22
+        a2 = a0 + step * 0.32
+        a3 = a0 + step * 0.68
+        a4 = a0 + step * 0.78
+        for ang, rad in [(a0, r_in), (a1, r_in), (a2, r_out), (a3, r_out), (a4, r_in)]:
+            pts.append(f"{rad * math.cos(ang):.1f},{rad * math.sin(ang):.1f}")
+    return "M " + " L ".join(pts) + " Z"
+
+
+def _toy_gears(p: dict[str, str], x0: int, y0: int, w: int, h: int) -> str:
+    """Bauhaus Precision Clockwork: interlocking flat geometric wheels + Scotch-yoke linear slide."""
+    g1x, g1y = x0 + 185, y0 + 158
+    g2x, g2y = x0 + 313, y0 + 158  # exact pitch distance for 12-tooth (r=72) & 8-tooth (r=52)
+    g3x, g3y = x0 + 394, y0 + 106
+
+    wheel1 = (
+        f'<g transform="translate({g1x} {g1y})">'
+        f'<g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="9s" repeatCount="indefinite"/>'
+        f'<path d="{_gear_path(12, 74, 60)}" fill="{p["c1"]}" stroke="{p["ink"]}" stroke-width="2.2"/>'
+        f'<circle cx="0" cy="0" r="38" fill="{p["paper"]}" stroke="{p["ink"]}" stroke-width="2.2"/>'
+        f'<line x1="-38" y1="0" x2="38" y2="0" stroke="{p["ink"]}" stroke-width="2.2"/>'
+        f'<line x1="0" y1="-38" x2="0" y2="38" stroke="{p["ink"]}" stroke-width="2.2"/>'
+        f'<circle cx="0" cy="0" r="12" fill="{p["ink"]}"/>'
+        f'<circle cx="24" cy="0" r="6" fill="{p["c3"]}" stroke="{p["ink"]}" stroke-width="1.8"/>'
+        f'</g></g>'
+    )
+    # 8 teeth rotates 12/8 = 1.5x faster in opposite direction -> dur = 6s!
+    wheel2 = (
+        f'<g transform="translate({g2x} {g2y})">'
+        f'<g><animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="6s" repeatCount="indefinite"/>'
+        f'<path d="{_gear_path(8, 54, 41)}" fill="{p["c2"]}" stroke="{p["ink"]}" stroke-width="2.2"/>'
+        f'<circle cx="0" cy="0" r="24" fill="{p["c3"]}" stroke="{p["ink"]}" stroke-width="2.2"/>'
+        f'<rect x="-8" y="-8" width="16" height="16" fill="{p["paper"]}" stroke="{p["ink"]}" stroke-width="2"/>'
+        f'</g></g>'
+    )
+    # Upper satellite escapement disc
+    wheel3 = (
+        f'<g transform="translate({g3x} {g3y})">'
+        f'<g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="4.5s" repeatCount="indefinite"/>'
+        f'<circle cx="0" cy="0" r="36" fill="{p["surface"]}" stroke="{p["ink"]}" stroke-width="2.2"/>'
+        f'<path d="M 0 0 L 36 0 A 36 36 0 0 1 0 36 Z" fill="{p["ink"]}"/>'
+        f'<path d="M 0 0 L -36 0 A 36 36 0 0 1 0 -36 Z" fill="{p["c3"]}"/>'
+        f'<circle cx="0" cy="0" r="8" fill="{p["paper"]}" stroke="{p["ink"]}" stroke-width="2"/>'
+        f'</g></g>'
+    )
+    # Horizontal Scotch-yoke slider synchronized to wheel1's 9s period
+    slider = (
+        f'<line x1="{x0+78}" y1="{y0+258}" x2="{x0+w-78}" y2="{y0+258}" stroke="{p["ink"]}" stroke-width="2.5"/>'
+        f'<rect x="{x0+74}" y="{y0+248}" width="8" height="20" fill="{p["ink"]}"/>'
+        f'<rect x="{x0+w-82}" y="{y0+248}" width="8" height="20" fill="{p["ink"]}"/>'
+        f'<g><animateTransform attributeName="transform" type="translate" values="-88 0;88 0;-88 0" '
+        f'calcMode="spline" keySplines="0.45 0.05 0.55 0.95; 0.45 0.05 0.55 0.95" keyTimes="0;0.5;1" dur="4.5s" repeatCount="indefinite"/>'
+        f'<rect x="{x0+w//2-22}" y="{y0+244}" width="44" height="28" fill="{p["c3"]}" stroke="{p["ink"]}" stroke-width="2.2"/>'
+        f'<circle cx="{x0+w//2}" cy="{y0+258}" r="5" fill="{p["ink"]}"/>'
+        f'</g>'
+    )
+    return wheel1 + wheel2 + wheel3 + slider
+
+
+# ---------------------------------------------------------------------------
+# 1. Giant Bauhaus Mondrian Kinetic Sculpture Panel (900 x 460)
+# ---------------------------------------------------------------------------
+
+def render_sculpture(state: dict[str, Any], mode: str) -> str:
+    p = PALETTES[state["palette"]][mode]
+    toy = state.get("toy", "cradle")
+    blocks = max(1, min(MAX_BLOCKS, int(state.get("blocks", 6))))
+
+    w, h = 900, 460
+    split_x = 540
+    split_y = 310
+
+    # Left-top main kinetic toy chamber (0..540, 0..310)
+    if toy == "wave":
+        main_toy = _toy_wave(p, 0, 0, split_x, split_y)
+    elif toy == "ripples":
+        main_toy = _toy_ripples(p, 0, 0, split_x, split_y)
+    elif toy == "gears":
+        main_toy = _toy_gears(p, 0, 0, split_x, split_y)
+    else:
+        main_toy = _toy_cradle(p, 0, 0, split_x, split_y)
+
+    # Right-top chamber (540..900, 0..310): Alexander Calder Kinetic Mobile + Visitor-Stacked Shapes
+    mx = split_x + (w - split_x) // 2  # 720
+    # 12 curated Bauhaus geometric slots hung on a gently swaying two-tier Calder mobile
+    slot_specs = [
+        # (dx, dy, kind, color_key, size)
+        (-96, 128, "circle", "c1", 22),
+        (88, 120, "square", "c2", 34),
+        (0, 174, "triangle", "c3", 28),
+        (-52, 214, "half", "ink", 22),
+        (56, 206, "circle", "c1", 17),
+        (-116, 238, "square", "c3", 24),
+        (114, 232, "diamond", "c2", 20),
+        (0, 248, "ring", "ink", 19),
+        (-68, 86, "dot", "c2", 12),
+        (64, 78, "dot", "c1", 12),
+        (-118, 180, "pill", "ink", 22),
+        (116, 172, "triangle", "c3", 20),
+    ]
+    mobile_shapes = []
+    # Main hanging stem + upper balance beam + lower balance beam
+    mobile_arm = (
+        f'<line x1="{mx}" y1="0" x2="{mx}" y2="54" stroke="{p["ink"]}" stroke-width="2.2"/>'
+        f'<g>'
+        f'<animateTransform attributeName="transform" type="rotate" values="-5 {mx} 54; 5 {mx} 54; -5 {mx} 54" '
+        f'calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1" keyTimes="0;0.5;1" dur="7.2s" repeatCount="indefinite"/>'
+        f'<line x1="{mx-120}" y1="54" x2="{mx+120}" y2="54" stroke="{p["ink"]}" stroke-width="2.6"/>'
+        f'<circle cx="{mx}" cy="54" r="5" fill="{p["c1"]}" stroke="{p["ink"]}" stroke-width="2"/>'
+        # Lower counter-pivoting crossbar
+        f'<line x1="{mx}" y1="54" x2="{mx}" y2="146" stroke="{p["ink"]}" stroke-width="1.6"/>'
+        f'<line x1="{mx-96}" y1="146" x2="{mx+96}" y2="146" stroke="{p["ink"]}" stroke-width="2"/>'
+        f'<circle cx="{mx}" cy="146" r="4" fill="{p["c3"]}" stroke="{p["ink"]}" stroke-width="1.8"/>'
+    )
+    for i in range(blocks):
+        dx, dy, kind, ck, sz = slot_specs[i]
+        sx, sy = mx + dx, dy
+        col = p[ck]
+        anchor_y = 54 if (dy < 150 or abs(dx) > 96) else 146
+        mobile_shapes.append(f'<line x1="{sx}" y1="{anchor_y}" x2="{sx}" y2="{sy}" stroke="{p["ink"]}" stroke-width="1.4"/>')
+        if kind == "circle":
+            mobile_shapes.append(f'<circle cx="{sx}" cy="{sy}" r="{sz}" fill="{col}" stroke="{p["ink"]}" stroke-width="2.2"/>')
+        elif kind == "square":
+            s2 = sz // 2
+            mobile_shapes.append(f'<rect x="{sx-s2}" y="{sy-s2}" width="{sz}" height="{sz}" fill="{col}" stroke="{p["ink"]}" stroke-width="2.2"/>')
+        elif kind == "triangle":
+            mobile_shapes.append(
+                f'<polygon points="{sx},{sy-sz} {sx+sz},{sy+sz*0.75:.1f} {sx-sz},{sy+sz*0.75:.1f}" '
+                f'fill="{col}" stroke="{p["ink"]}" stroke-width="2.2" stroke-linejoin="miter"/>'
+            )
+        elif kind == "half":
+            mobile_shapes.append(
+                f'<path d="M {sx-sz} {sy} A {sz} {sz} 0 0 1 {sx+sz} {sy} Z" fill="{col}" stroke="{p["ink"]}" stroke-width="2.2"/>'
+            )
+        elif kind == "diamond":
+            mobile_shapes.append(
+                f'<polygon points="{sx},{sy-sz} {sx+sz},{sy} {sx},{sy+sz} {sx-sz},{sy}" fill="{col}" stroke="{p["ink"]}" stroke-width="2.2"/>'
+            )
+        elif kind == "ring":
+            mobile_shapes.append(
+                f'<circle cx="{sx}" cy="{sy}" r="{sz}" fill="{p["paper"]}" stroke="{col}" stroke-width="6"/>'
+            )
+        elif kind == "pill":
+            mobile_shapes.append(
+                f'<rect x="{sx-sz}" y="{sy-7}" width="{sz*2}" height="14" rx="7" fill="{col}"/>'
+            )
+        else:
+            mobile_shapes.append(f'<circle cx="{sx}" cy="{sy}" r="{sz}" fill="{col}" stroke="{p["ink"]}" stroke-width="2"/>')
+
+    mobile_svg = mobile_arm + "".join(mobile_shapes) + "</g>"
+
+    # Visual count bar along bottom of mobile chamber (12 crisp Bauhaus ticks, ZERO numbers!)
+    block_pips = []
+    for i in range(MAX_BLOCKS):
+        px = split_x + 36 + i * 24
+        py = split_y - 22
+        fill = p["c1"] if (i < blocks and i % 3 == 0) else (p["c2"] if (i < blocks and i % 3 == 1) else (p["c3"] if i < blocks else p["surface"]))
+        block_pips.append(f'<rect x="{px}" y="{py}" width="14" height="8" fill="{fill}" stroke="{p["ink"]}" stroke-width="1.4"/>')
+
+    # Bottom-Left chamber (0..540, 310..460): Minimalist Bauhaus Cycloid Marble Track & Bumper Flag
+    track_y = 398
+    marble_track = (
+        f'<rect x="0" y="{split_y}" width="{split_x}" height="{h-split_y}" fill="{p["surface"]}"/>'
+        # Bold yellow Bauhaus accent block on far left
+        f'<rect x="0" y="{split_y}" width="64" height="{h-split_y}" fill="{p["c3"]}"/>'
+        f'<line x1="64" y1="{split_y}" x2="64" y2="{h}" stroke="{p["ink"]}" stroke-width="2.5"/>'
+        # Track rail + spring stops
+        f'<line x1="102" y1="{track_y}" x2="{split_x-38}" y2="{track_y}" stroke="{p["ink"]}" stroke-width="3"/>'
+        f'<rect x="94" y="{track_y-22}" width="8" height="44" fill="{p["c1"]}" stroke="{p["ink"]}" stroke-width="2"/>'
+        f'<rect x="{split_x-38}" y="{track_y-22}" width="8" height="44" fill="{p["c2"]}" stroke="{p["ink"]}" stroke-width="2"/>'
+        # Rolling flat marble with internal rotation mark so you visually see it rolling!
+        f'<g>'
+        f'<animateTransform attributeName="transform" type="translate" '
+        f'values="124 {track_y-19}; {split_x-60} {track_y-19}; 124 {track_y-19}" '
+        f'calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1" keyTimes="0;0.5;1" dur="4.4s" repeatCount="indefinite"/>'
+        f'<g><animateTransform attributeName="transform" type="rotate" values="0;720;0" '
+        f'calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1" keyTimes="0;0.5;1" dur="4.4s" repeatCount="indefinite"/>'
+        f'<circle cx="0" cy="0" r="18" fill="{p["c1"]}" stroke="{p["ink"]}" stroke-width="2.4"/>'
+        f'<path d="M 0 -18 A 18 18 0 0 1 18 0 L 0 0 Z" fill="{p["paper"]}"/>'
+        f'<circle cx="0" cy="0" r="4" fill="{p["ink"]}"/>'
+        f'</g></g>'
+        # Decorative Bauhaus vertical rhythm stripes on yellow block
+        f'<line x1="22" y1="{split_y+24}" x2="22" y2="{h-24}" stroke="#141414" stroke-width="2.4"/>'
+        f'<line x1="34" y1="{split_y+24}" x2="34" y2="{h-24}" stroke="#141414" stroke-width="2.4"/>'
+        f'<line x1="46" y1="{split_y+24}" x2="46" y2="{h-24}" stroke="#141414" stroke-width="2.4"/>'
+    )
+
+    # Bottom-Right chamber (540..900, 310..460): Mondrian Composition + Rotating Bauhaus Quarter-Dial
+    dial_cx, dial_cy = 720, 385
+    mondrian_br = (
+        f'<rect x="{split_x}" y="{split_y}" width="110" height="{h-split_y}" fill="{p["c2"]}"/>'
+        f'<rect x="{split_x+110}" y="{split_y}" width="140" height="{h-split_y}" fill="{p["paper"]}"/>'
+        f'<rect x="{split_x+250}" y="{split_y}" width="110" height="75" fill="{p["c1"]}"/>'
+        f'<rect x="{split_x+250}" y="{split_y+75}" width="110" height="{h-split_y-75}" fill="{p["surface"]}"/>'
+        # Rotating Bauhaus geometric dial in center cell
+        f'<g transform="translate({dial_cx} {dial_cy})">'
+        f'<circle cx="0" cy="0" r="44" fill="{p["surface"]}" stroke="{p["ink"]}" stroke-width="2.4"/>'
+        f'<g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="12s" repeatCount="indefinite"/>'
+        f'<path d="M 0 0 L 44 0 A 44 44 0 0 1 0 44 Z" fill="{p["c1"]}"/>'
+        f'<path d="M 0 0 L -44 0 A 44 44 0 0 1 0 -44 Z" fill="{p["c3"]}"/>'
+        f'</g>'
+        f'<circle cx="0" cy="0" r="10" fill="{p["ink"]}"/>'
+        f'</g>'
+        # Crisp circle inside red corner block
+        f'<circle cx="{split_x+305}" cy="{split_y+38}" r="18" fill="{p["paper"]}" stroke="{p["ink"]}" stroke-width="2"/>'
+        # Grid mullions
+        f'<line x1="{split_x+110}" y1="{split_y}" x2="{split_x+110}" y2="{h}" stroke="{p["ink"]}" stroke-width="2.5"/>'
+        f'<line x1="{split_x+250}" y1="{split_y}" x2="{split_x+250}" y2="{h}" stroke="{p["ink"]}" stroke-width="2.5"/>'
+        f'<line x1="{split_x+250}" y1="{split_y+75}" x2="{w}" y2="{split_y+75}" stroke="{p["ink"]}" stroke-width="2.5"/>'
+    )
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="">
+  <defs>
+    <clipPath id="toyClip">
+      <rect x="3" y="3" width="{split_x-3}" height="{split_y-3}"/>
+    </clipPath>
+    <clipPath id="mobileClip">
+      <rect x="{split_x}" y="3" width="{w-split_x-3}" height="{split_y-3}"/>
+    </clipPath>
+  </defs>
+
+  <!-- Museum Paper Background -->
+  <rect x="0" y="0" width="{w}" height="{h}" fill="{p['paper']}"/>
+
+  <!-- 4 Kinetic Mondrian Chambers -->
+  {main_toy}
+  <g clip-path="url(#mobileClip)">
+    {mobile_svg}
+    {''.join(block_pips)}
+  </g>
+  {marble_track}
+  {mondrian_br}
+
+  <!-- Crisp Architectural Mondrian Structural Mullions -->
+  <line x1="{split_x}" y1="0" x2="{split_x}" y2="{h}" stroke="{p['ink']}" stroke-width="3"/>
+  <line x1="0" y1="{split_y}" x2="{w}" y2="{split_y}" stroke="{p['ink']}" stroke-width="3"/>
+  <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" fill="none" stroke="{p['ink']}" stroke-width="3"/>
+</svg>
+'''
+
+
+# ---------------------------------------------------------------------------
+# 2. Pure Flat Bauhaus Interactive Tile Buttons (Zero text, Zero gradients!)
+# ---------------------------------------------------------------------------
+
+def render_toy_button(state: dict[str, Any], toy: str, mode: str) -> str:
+    p = PALETTES[state["palette"]][mode]
+    active = state.get("toy") == toy
+    w, h = 84, 58
+    bg = p["surface"] if active else p["paper"]
+    bar = f'<rect x="0" y="{h-7}" width="{w}" height="7" fill="{p["c1"]}"/>' if active else ""
+
+    if toy == "cradle":
+        icon = (
+            f'<line x1="20" y1="14" x2="64" y2="14" stroke="{p["ink"]}" stroke-width="2.4"/>'
+            f'<line x1="28" y1="14" x2="22" y2="34" stroke="{p["ink"]}" stroke-width="1.6"/>'
+            f'<line x1="42" y1="14" x2="42" y2="36" stroke="{p["ink"]}" stroke-width="1.6"/>'
+            f'<line x1="56" y1="14" x2="56" y2="36" stroke="{p["ink"]}" stroke-width="1.6"/>'
+            f'<circle cx="22" cy="37" r="6" fill="{p["c1"]}" stroke="{p["ink"]}" stroke-width="1.8"/>'
+            f'<circle cx="42" cy="39" r="6" fill="{p["c3"]}" stroke="{p["ink"]}" stroke-width="1.8"/>'
+            f'<circle cx="56" cy="39" r="6" fill="{p["c2"]}" stroke="{p["ink"]}" stroke-width="1.8"/>'
+        )
+    elif toy == "wave":
+        pts = [(20, 32, p["c1"]), (31, 21, p["c2"]), (42, 27, p["c3"]), (53, 37, p["c1"]), (64, 24, p["c2"])]
+        icon = (
+            f'<line x1="16" y1="29" x2="68" y2="29" stroke="{p["muted"]}" stroke-width="1.4"/>'
+            + "".join(f'<circle cx="{x}" cy="{y}" r="5" fill="{c}" stroke="{p["ink"]}" stroke-width="1.6"/>' for x, y, c in pts)
+        )
+    elif toy == "ripples":
+        icon = (
+            f'<circle cx="34" cy="28" r="15" fill="none" stroke="{p["c1"]}" stroke-width="2"/>'
+            f'<circle cx="50" cy="28" r="15" fill="none" stroke="{p["c2"]}" stroke-width="2"/>'
+            f'<circle cx="34" cy="28" r="4.5" fill="{p["c1"]}"/>'
+            f'<circle cx="50" cy="28" r="4.5" fill="{p["c2"]}"/>'
+        )
+    else:  # gears
+        icon = (
+            f'<g transform="translate(33 30)"><path d="{_gear_path(8, 13, 9.5)}" fill="{p["c1"]}" stroke="{p["ink"]}" stroke-width="1.6"/><circle r="4" fill="{p["paper"]}"/></g>'
+            f'<g transform="translate(53 24)"><path d="{_gear_path(6, 10, 7)}" fill="{p["c2"]}" stroke="{p["ink"]}" stroke-width="1.6"/><circle r="3" fill="{p["c3"]}"/></g>'
         )
 
-    # Top-left & top-right satellite-count visual pips (shows real count visually with zero numbers!)
-    pip_svg = []
-    for i in range(MAX_SATELLITES):
-        px = 46 + (i % 12) * 12
-        py = 36 + (i // 12) * 12
-        active = i < sats
-        col = t["primary"] if active else t["rim"]
-        op = "0.95" if active else "0.35"
-        pip_svg.append(f'<rect x="{px}" y="{py}" width="6" height="6" rx="1.8" fill="{col}" opacity="{op}"/>')
-
-    # Futuristic corner HUD brackets (zero text)
-    brackets = (
-        f'<g fill="none" stroke="{t["primary"]}" stroke-width="2" stroke-linecap="round" opacity="0.65">'
-        f'<path d="M 22 48 L 22 22 L 48 22"/>'
-        f'<path d="M {w-48} 22 L {w-22} 22 L {w-22} 48"/>'
-        f'<path d="M 22 {h-48} L 22 {h-22} L 48 {h-22}"/>'
-        f'<path d="M {w-48} {h-22} L {w-22} {h-22} L {w-22} {h-48}"/>'
-        f'</g>'
-    )
-
-    # Distant mini planet on upper right
-    mini_planet = (
-        f'<g transform="translate(768 128)">'
-        f'<animateTransform attributeName="transform" type="translate" additive="sum" values="0 0;0 -7;0 0" dur="7.5s" repeatCount="indefinite"/>'
-        f'<ellipse cx="0" cy="0" rx="34" ry="8" fill="none" stroke="{t["secondary"]}" stroke-width="1.8" opacity="0.55" transform="rotate(-18)"/>'
-        f'<circle cx="0" cy="0" r="16" fill="url(#miniPlanetGrad)"/>'
-        f'<circle cx="-5" cy="-5" r="4" fill="#ffffff" opacity="0.35"/>'
-        f'</g>'
-    )
-
-    # Vertical scanning light beam slowly crossing the viewport
-    scan_beam = (
-        f'<rect x="-120" y="0" width="120" height="{h}" fill="url(#scanGrad)" opacity="0.16">'
-        f'<animate attributeName="x" values="-140;{w+140}" dur="9.5s" repeatCount="indefinite"/>'
-        f'</rect>'
-    )
-
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="">
-  <defs>
-    <clipPath id="frameClip">
-      <rect x="2" y="2" width="{w-4}" height="{h-4}" rx="22"/>
-    </clipPath>
-    <clipPath id="planetClip">
-      <circle cx="{cx}" cy="{cy}" r="{pr}"/>
-    </clipPath>
-    <linearGradient id="spaceBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="{t['bg0']}"/>
-      <stop offset="52%" stop-color="{t['bg1']}"/>
-      <stop offset="100%" stop-color="{t['bg2']}"/>
-    </linearGradient>
-    <radialGradient id="nebulaLeft" cx="22%" cy="32%" r="42%">
-      <stop offset="0%" stop-color="{t['primary']}" stop-opacity="0.22"/>
-      <stop offset="60%" stop-color="{t['tertiary']}" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="{t['bg0']}" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="nebulaRight" cx="80%" cy="68%" r="44%">
-      <stop offset="0%" stop-color="{t['secondary']}" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="{t['tertiary']}" stop-opacity="0.07"/>
-      <stop offset="100%" stop-color="{t['bg0']}" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="coreHalo" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="{t['primary']}" stop-opacity="0.42"/>
-      <stop offset="48%" stop-color="{t['secondary']}" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="{t['primary']}" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="planetGrad" cx="32%" cy="28%" r="74%">
-      <stop offset="0%" stop-color="{t['planet0']}"/>
-      <stop offset="38%" stop-color="{t['planet1']}"/>
-      <stop offset="78%" stop-color="{t['planet2']}"/>
-      <stop offset="100%" stop-color="{t['planet3']}"/>
-    </radialGradient>
-    <radialGradient id="miniPlanetGrad" cx="30%" cy="30%" r="70%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="35%" stop-color="{t['secondary']}"/>
-      <stop offset="100%" stop-color="{t['bg2']}"/>
-    </radialGradient>
-    <linearGradient id="radarSweep" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="{t['primary']}" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="{t['primary']}" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="ringGlow1" x1="{cx-r1x}" y1="0" x2="{cx+r1x}" y2="0" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="{t['ring1']}" stop-opacity="0.5"/>
-      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="{t['ring1']}" stop-opacity="0.5"/>
-    </linearGradient>
-    <linearGradient id="ringGlow2" x1="{cx-r2x}" y1="0" x2="{cx+r2x}" y2="0" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="{t['ring2']}" stop-opacity="0.45"/>
-      <stop offset="50%" stop-color="{t['secondary']}" stop-opacity="1"/>
-      <stop offset="100%" stop-color="{t['ring2']}" stop-opacity="0.45"/>
-    </linearGradient>
-    <linearGradient id="scanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{t['primary']}" stop-opacity="0"/>
-      <stop offset="50%" stop-color="{t['primary']}" stop-opacity="1"/>
-      <stop offset="100%" stop-color="{t['primary']}" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="horizonFade" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="{t['primary']}" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="{t['bg0']}" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
+  <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" fill="{bg}" stroke="{p['ink']}" stroke-width="2.4"/>
+  {icon}
+  {bar}
+</svg>
+'''
 
-  <g clip-path="url(#frameClip)">
-    <rect x="0" y="0" width="{w}" height="{h}" fill="url(#spaceBg)"/>
-    <rect x="0" y="0" width="{w}" height="{h}" fill="url(#nebulaLeft)"/>
-    <rect x="0" y="0" width="{w}" height="{h}" fill="url(#nebulaRight)"/>
-    <rect x="0" y="{hy}" width="{w}" height="{h-hy}" fill="url(#horizonFade)"/>
-    {''.join(grid_lines)}
-    {dust_svg}
-    {stars_svg}
-    {shooting_star(120, 38, 370, 148, t['primary'], 'sh1', 8.0, 0.4)}
-    {shooting_star(560, 28, 830, 142, t['secondary'], 'sh2', 10.5, 4.1)}
-    {mini_planet}
-    {radar_svg}
 
-    <!-- Floating Planet Assembly -->
-    <g>
-      <animateTransform attributeName="transform" type="translate" values="0 0;0 -9;0 0" dur="6.4s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1"/>
-      <circle cx="{cx}" cy="{cy}" r="158" fill="url(#coreHalo)"/>
-      {''.join(sat_backs)}
-      {back_rings}
-      <circle cx="{cx}" cy="{cy}" r="{pr}" fill="url(#planetGrad)"/>
-      {planet_surface}
-      {front_rings}
-      {''.join(sat_fronts)}
-    </g>
+def render_palette_button(state: dict[str, Any], pal: str, mode: str) -> str:
+    p = PALETTES[pal][mode]
+    cur_p = PALETTES[state["palette"]][mode]
+    active = state.get("palette") == pal
+    w, h = 84, 58
+    bar = f'<rect x="0" y="{h-7}" width="{w}" height="7" fill="{cur_p["ink"]}"/>' if active else ""
+    # Crisp 3-block Mondrian pigment swatch
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="">
+  <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" fill="{p['paper']}" stroke="{cur_p['ink']}" stroke-width="2.4"/>
+  <rect x="12" y="11" width="24" height="31" fill="{p['c1']}" stroke="{p['ink']}" stroke-width="1.8"/>
+  <rect x="36" y="11" width="36" height="16" fill="{p['c2']}" stroke="{p['ink']}" stroke-width="1.8"/>
+  <rect x="36" y="27" width="36" height="15" fill="{p['c3']}" stroke="{p['ink']}" stroke-width="1.8"/>
+  {bar}
+</svg>
+'''
 
-    {scan_beam}
-    {''.join(left_bars)}
-    {''.join(right_bars)}
-    {''.join(pip_svg)}
-    {brackets}
-  </g>
 
-  <rect x="2" y="2" width="{w-4}" height="{h-4}" rx="22" fill="none" stroke="{t['rim']}" stroke-width="2"/>
-  <rect x="3" y="3" width="{w-6}" height="{h-6}" rx="21" fill="none" stroke="{t['primary']}" stroke-width="0.9" opacity="0.35"/>
+def render_add_block_button(state: dict[str, Any], mode: str) -> str:
+    p = PALETTES[state["palette"]][mode]
+    w, h = 84, 58
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="">
+  <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" fill="{p['c3']}" stroke="{p['ink']}" stroke-width="2.4"/>
+  <circle cx="42" cy="29" r="16" fill="{p['paper']}" stroke="{p['ink']}" stroke-width="2.2"/>
+  <line x1="33" y1="29" x2="51" y2="29" stroke="{p['ink']}" stroke-width="3"/>
+  <line x1="42" y1="20" x2="42" y2="38" stroke="{p['ink']}" stroke-width="3"/>
 </svg>
 '''
 
 
 # ---------------------------------------------------------------------------
-# 2. Interactive Energy Core Dock Buttons (Zero text!)
+# 3. Minimalist Architectural Hairline Rule (900 x 14)
 # ---------------------------------------------------------------------------
 
-def render_core_button(name: str, active: bool) -> str:
-    t = THEMES[name]
-    w, h = 84, 56
-    cx, cy = w // 2, h // 2
-    border_col = t["primary"] if active else t["rim"]
-    border_w = "2.4" if active else "1.4"
-    ring_anim = (
-        f'<circle cx="{cx}" cy="{cy}" r="20" fill="none" stroke="{t["primary"]}" stroke-width="1.6" stroke-dasharray="6 6" opacity="0.9">'
-        f'<animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" dur="8s" repeatCount="indefinite"/>'
-        f'</circle>'
-        f'<circle cx="{cx}" cy="{cy}" r="24" fill="none" stroke="{t["secondary"]}" stroke-width="1" opacity="0.45">'
-        f'<animate attributeName="r" values="20;26;20" dur="2.4s" repeatCount="indefinite"/>'
-        f'<animate attributeName="opacity" values="0.65;0.1;0.65" dur="2.4s" repeatCount="indefinite"/>'
-        f'</circle>'
-    ) if active else ""
-
+def render_rule(state: dict[str, Any], mode: str) -> str:
+    p = PALETTES[state["palette"]][mode]
+    w, h = 900, 14
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="">
-  <defs>
-    <radialGradient id="orb_{name}" cx="35%" cy="30%" r="70%">
-      <stop offset="0%" stop-color="{t['planet0']}"/>
-      <stop offset="45%" stop-color="{t['primary']}"/>
-      <stop offset="100%" stop-color="{t['secondary']}"/>
-    </radialGradient>
-    <radialGradient id="aura_{name}" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="{t['primary']}" stop-opacity="0.5"/>
-      <stop offset="100%" stop-color="{t['primary']}" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect x="2" y="2" width="{w-4}" height="{h-4}" rx="14" fill="{t['bg1']}" stroke="{border_col}" stroke-width="{border_w}"/>
-  <circle cx="{cx}" cy="{cy}" r="22" fill="url(#aura_{name})"/>
-  {ring_anim}
-  <ellipse cx="{cx}" cy="{cy}" rx="22" ry="6" fill="none" stroke="{t['secondary']}" stroke-width="1.6" opacity="0.72" transform="rotate(-16 {cx} {cy})"/>
-  <circle cx="{cx}" cy="{cy}" r="12.5" fill="url(#orb_{name})"/>
-  <circle cx="{cx-4}" cy="{cy-4}" r="3.2" fill="#ffffff" opacity="0.6"/>
-</svg>
-'''
-
-
-def render_launch_button(state: dict[str, Any]) -> str:
-    t = THEMES[state["theme"]]
-    w, h = 104, 56
-    cx, cy = w // 2, h // 2
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="">
-  <defs>
-    <radialGradient id="launchAura" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="{t['primary']}" stop-opacity="0.42"/>
-      <stop offset="100%" stop-color="{t['primary']}" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect x="2" y="2" width="{w-4}" height="{h-4}" rx="14" fill="{t['bg1']}" stroke="{t['primary']}" stroke-width="1.8"/>
-  <circle cx="{cx}" cy="{cy}" r="24" fill="url(#launchAura)"/>
-  <ellipse cx="{cx}" cy="{cy}" rx="34" ry="12" fill="none" stroke="{t['primary']}" stroke-width="1.3" stroke-dasharray="4 5" opacity="0.6" transform="rotate(-12 {cx} {cy})"/>
-  <!-- Pulsing 4-point star + plus badge -->
-  <g transform="translate({cx-6} {cy})">
-    <path d="M 0 -13 L 3.4 -3.4 L 13 0 L 3.4 3.4 L 0 13 L -3.4 3.4 L -13 0 L -3.4 -3.4 Z" fill="{t['primary']}">
-      <animateTransform attributeName="transform" type="scale" values="0.88;1.12;0.88" dur="2.2s" repeatCount="indefinite"/>
-    </path>
-    <circle cx="0" cy="0" r="3" fill="#ffffff"/>
-  </g>
-  <g transform="translate({cx+18} {cy-8})" stroke="{t['secondary']}" stroke-width="2.4" stroke-linecap="round">
-    <line x1="-5" y1="0" x2="5" y2="0"/>
-    <line x1="0" y1="-5" x2="0" y2="5"/>
-  </g>
+  <line x1="0" y1="7" x2="{w}" y2="7" stroke="{p['ink']}" stroke-width="1.5" opacity="0.28"/>
+  <rect x="424" y="3" width="16" height="8" fill="{p['c1']}"/>
+  <rect x="442" y="3" width="16" height="8" fill="{p['c2']}"/>
+  <rect x="460" y="3" width="16" height="8" fill="{p['c3']}"/>
 </svg>
 '''
 
 
 # ---------------------------------------------------------------------------
-# 3. Animated Neon Energy Divider (900 x 18)
+# 4. Flat Bauhaus Enamel Connect-4 Board (880 x 370) + Drop/Reset Tiles
 # ---------------------------------------------------------------------------
 
-def render_divider(state: dict[str, Any]) -> str:
-    t = THEMES[state["theme"]]
-    w, h = 900, 18
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="">
-  <defs>
-    <linearGradient id="divLine" x1="30" y1="0" x2="870" y2="0" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="{t['primary']}" stop-opacity="0"/>
-      <stop offset="25%" stop-color="{t['primary']}" stop-opacity="0.55"/>
-      <stop offset="50%" stop-color="{t['secondary']}" stop-opacity="0.9"/>
-      <stop offset="75%" stop-color="{t['primary']}" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="{t['primary']}" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="divPulse" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{t['primary']}" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="{t['primary']}" stop-opacity="0"/>
-    </linearGradient>
-    <clipPath id="divClip">
-      <rect x="40" y="0" width="820" height="{h}"/>
-    </clipPath>
-  </defs>
-  <line x1="30" y1="9" x2="870" y2="9" stroke="url(#divLine)" stroke-width="1.6"/>
-  <g clip-path="url(#divClip)">
-    <rect x="-120" y="7.5" width="120" height="3" rx="1.5" fill="url(#divPulse)">
-      <animate attributeName="x" values="-120;920" dur="4.2s" repeatCount="indefinite"/>
-    </rect>
-  </g>
-  <polygon points="450,3 456,9 450,15 444,9" fill="{t['secondary']}"/>
-  <circle cx="450" cy="9" r="2" fill="#ffffff"/>
-</svg>
-'''
-
-
-# ---------------------------------------------------------------------------
-# 4. Interactive Holographic Neon Connect-4 Board (880 x 360) + Drop Buttons
-# ---------------------------------------------------------------------------
-
-def render_connect4(state: dict[str, Any]) -> str:
-    t = THEMES[state["theme"]]
+def render_connect4(state: dict[str, Any], mode: str) -> str:
+    p = PALETTES[state["palette"]][mode]
     board = state["board"]
     last_move = state.get("last_move")
     winner = int(state.get("winner", 0))
-    win_cells = [tuple(p) for p in state.get("win_cells", [])]
+    win_cells = [tuple(x) for x in state.get("win_cells", [])]
 
-    w, h = 880, 360
+    w, h = 880, 370
     pad_x = 148
     pad_y = 26
-    cell_w = (w - 2 * pad_x) / COLS  # 83.43 -> aligns with 7 x 79px buttons + gaps
-    cell_h = (h - 2 * pad_y) / ROWS  # 51.33
-    orb_r = 18.5
+    cell_w = (w - 2 * pad_x) / COLS
+    cell_h = (h - 2 * pad_y) / ROWS
+    disc_r = 19
 
-    cells_svg = []
-    # Vertical guide rails for the 7 columns
-    for c in range(COLS):
-        cx = pad_x + (c + 0.5) * cell_w
-        cells_svg.append(
-            f'<rect x="{cx-28:.1f}" y="{pad_y-6}" width="56" height="{h-2*pad_y+12}" rx="12" '
-            f'fill="{t["bg0"]}" opacity="0.32" stroke="{t["rim"]}" stroke-width="1"/>'
-        )
+    elems = []
+    # Side Bauhaus color panels (Player 1 on left, AI Player 2 on right — zero text!)
+    elems.append(f'<rect x="0" y="0" width="114" height="{h}" fill="{p["surface"]}"/>')
+    elems.append(f'<rect x="{w-114}" y="0" width="114" height="{h}" fill="{p["surface"]}"/>')
+    elems.append(f'<line x1="114" y1="0" x2="114" y2="{h}" stroke="{p["ink"]}" stroke-width="2.6"/>')
+    elems.append(f'<line x1="{w-114}" y1="0" x2="{w-114}" y2="{h}" stroke="{p["ink"]}" stroke-width="2.6"/>')
+
+    # Left player totem (circle) & right AI totem (square-in-circle)
+    elems.append(
+        f'<circle cx="57" cy="{h//2}" r="24" fill="{p["c1"]}" stroke="{p["ink"]}" stroke-width="2.6"/>'
+        f'<circle cx="57" cy="{h//2}" r="7" fill="{p["paper"]}"/>'
+        f'<rect x="{w-81}" y="{h//2-24}" width="48" height="48" fill="{p["c2"]}" stroke="{p["ink"]}" stroke-width="2.6"/>'
+        f'<circle cx="{w-57}" cy="{h//2}" r="9" fill="{p["paper"]}"/>'
+    )
+
+    # Subtle vertical column dividers
+    for c in range(1, COLS):
+        lx = pad_x + c * cell_w
+        elems.append(f'<line x1="{lx:.1f}" y1="14" x2="{lx:.1f}" y2="{h-14}" stroke="{p["muted"]}" stroke-width="1.2"/>')
 
     for r in range(ROWS):
         for c in range(COLS):
             cx = pad_x + (c + 0.5) * cell_w
             cy = pad_y + (r + 0.5) * cell_h
             val = board[r][c]
-            # Socket ring
-            cells_svg.append(
-                f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{orb_r+2.2:.1f}" fill="#050712" stroke="{t["rim"]}" stroke-width="1.3"/>'
-            )
-            if val in (1, 2):
-                grad = "orbP1" if val == 1 else "orbP2"
-                glow = t["p1"] if val == 1 else t["p2"]
-                is_win = (r, c) in win_cells
-                is_last = last_move is not None and last_move[0] == r and last_move[1] == c
-                cells_svg.append(
-                    f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{orb_r+7:.1f}" fill="{glow}" opacity="0.22"/>'
+            is_last = last_move is not None and last_move[0] == r and last_move[1] == c
+            is_win = (r, c) in win_cells
+
+            if val == 0:
+                elems.append(
+                    f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{disc_r}" fill="{p["surface"]}" stroke="{p["ink"]}" stroke-width="1.6" opacity="0.72"/>'
+                )
+            elif val == 1:
+                elems.append(
+                    f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{disc_r}" fill="{p["c1"]}" stroke="{p["ink"]}" stroke-width="2.4"/>'
                 )
                 if is_last and winner == 0:
-                    cells_svg.append(
-                        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{orb_r+2:.1f}" fill="none" stroke="{glow}" stroke-width="2" opacity="0.9">'
-                        f'<animate attributeName="r" values="{orb_r+1:.1f};{orb_r+13:.1f}" dur="1.8s" repeatCount="indefinite"/>'
-                        f'<animate attributeName="opacity" values="0.85;0" dur="1.8s" repeatCount="indefinite"/>'
+                    elems.append(
+                        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="7" fill="{p["paper"]}">'
+                        f'<animate attributeName="r" values="5;9;5" dur="1.6s" repeatCount="indefinite"/>'
                         f'</circle>'
                     )
-                if is_win:
-                    cells_svg.append(
-                        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{orb_r+5:.1f}" fill="none" stroke="#ffffff" stroke-width="2.6">'
-                        f'<animate attributeName="opacity" values="1;0.25;1" dur="0.9s" repeatCount="indefinite"/>'
-                        f'</circle>'
-                    )
-                cells_svg.append(
-                    f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{orb_r:.1f}" fill="url(#{grad})"/>'
-                    f'<circle cx="{cx-5.5:.1f}" cy="{cy-5.5:.1f}" r="4.5" fill="#ffffff" opacity="0.65"/>'
-                )
             else:
-                # Subtle empty recessed dot
-                cells_svg.append(
-                    f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="3.2" fill="{t["rim"]}" opacity="0.45"/>'
+                elems.append(
+                    f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{disc_r}" fill="{p["c2"]}" stroke="{p["ink"]}" stroke-width="2.4"/>'
+                    f'<rect x="{cx-6:.1f}" y="{cy-6:.1f}" width="12" height="12" fill="{p["paper"]}"/>'
+                )
+                if is_last and winner == 0:
+                    elems.append(
+                        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{disc_r+4}" fill="none" stroke="{p["c2"]}" stroke-width="2">'
+                        f'<animate attributeName="opacity" values="1;0.15;1" dur="1.5s" repeatCount="indefinite"/>'
+                        f'</circle>'
+                    )
+            if is_win:
+                elems.append(
+                    f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{disc_r+5}" fill="none" stroke="{p["c3"]}" stroke-width="3.5"/>'
                 )
 
-    # Winning laser beam across the 4 connected cells
-    win_beam = ""
+    # Crisp flat Bauhaus bar connecting 4 winning discs
     if len(win_cells) >= 4:
         r0, c0 = win_cells[0]
         r3, c3 = win_cells[-1]
         x0, y0 = pad_x + (c0 + 0.5) * cell_w, pad_y + (r0 + 0.5) * cell_h
         x3, y3 = pad_x + (c3 + 0.5) * cell_w, pad_y + (r3 + 0.5) * cell_h
-        beam_col = t["p1"] if winner == 1 else t["p2"]
-        win_beam = (
-            f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x3:.1f}" y2="{y3:.1f}" stroke="{beam_col}" stroke-width="10" stroke-linecap="round" opacity="0.35"/>'
-            f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x3:.1f}" y2="{y3:.1f}" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.95">'
-            f'<animate attributeName="opacity" values="1;0.4;1" dur="0.9s" repeatCount="indefinite"/>'
-            f'</line>'
+        elems.append(
+            f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x3:.1f}" y2="{y3:.1f}" stroke="{p["ink"]}" stroke-width="10" stroke-linecap="round"/>'
+            f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x3:.1f}" y2="{y3:.1f}" stroke="{p["c3"]}" stroke-width="5" stroke-linecap="round"/>'
         )
 
-    # Left/Right glowing team emblem orbs (pure visual legend — player on left, AI on right, ZERO text)
-    side_orbs = (
-        f'<g transform="translate(64 {h//2})">'
-        f'<circle cx="0" cy="0" r="28" fill="{t["p1"]}" opacity="0.16"/>'
-        f'<circle cx="0" cy="0" r="22" fill="none" stroke="{t["p1"]}" stroke-width="1.4" stroke-dasharray="5 5" opacity="0.65">'
-        f'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="12s" repeatCount="indefinite"/>'
-        f'</circle>'
-        f'<circle cx="0" cy="0" r="13" fill="url(#orbP1)"/>'
-        f'<circle cx="-4" cy="-4" r="3.4" fill="#ffffff" opacity="0.7"/>'
-        f'</g>'
-        f'<g transform="translate({w-64} {h//2})">'
-        f'<circle cx="0" cy="0" r="28" fill="{t["p2"]}" opacity="0.16"/>'
-        f'<circle cx="0" cy="0" r="22" fill="none" stroke="{t["p2"]}" stroke-width="1.4" stroke-dasharray="5 5" opacity="0.65">'
-        f'<animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="12s" repeatCount="indefinite"/>'
-        f'</circle>'
-        f'<circle cx="0" cy="0" r="13" fill="url(#orbP2)"/>'
-        f'<circle cx="-4" cy="-4" r="3.4" fill="#ffffff" opacity="0.7"/>'
-        f'</g>'
-    )
-
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="">
-  <defs>
-    <linearGradient id="c4Bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="{t['bg0']}"/>
-      <stop offset="50%" stop-color="{t['bg1']}"/>
-      <stop offset="100%" stop-color="{t['bg2']}"/>
-    </linearGradient>
-    <radialGradient id="orbP1" cx="32%" cy="28%" r="72%">
-      <stop offset="0%" stop-color="{t['p1_hi']}"/>
-      <stop offset="42%" stop-color="{t['p1']}"/>
-      <stop offset="100%" stop-color="{t['p1_dark']}"/>
-    </radialGradient>
-    <radialGradient id="orbP2" cx="32%" cy="28%" r="72%">
-      <stop offset="0%" stop-color="{t['p2_hi']}"/>
-      <stop offset="42%" stop-color="{t['p2']}"/>
-      <stop offset="100%" stop-color="{t['p2_dark']}"/>
-    </radialGradient>
-  </defs>
-
-  <rect x="2" y="2" width="{w-4}" height="{h-4}" rx="20" fill="url(#c4Bg)" stroke="{t['rim']}" stroke-width="2"/>
-  <rect x="3" y="3" width="{w-6}" height="{h-6}" rx="19" fill="none" stroke="{t['primary']}" stroke-width="0.9" opacity="0.32"/>
-
-  {side_orbs}
-  {''.join(cells_svg)}
-  {win_beam}
-
-  <!-- Corner brackets -->
-  <g fill="none" stroke="{t['primary']}" stroke-width="1.8" stroke-linecap="round" opacity="0.55">
-    <path d="M 18 40 L 18 18 L 40 18"/>
-    <path d="M {w-40} 18 L {w-18} 18 L {w-18} 40"/>
-    <path d="M 18 {h-40} L 18 {h-18} L 40 {h-18}"/>
-    <path d="M {w-40} {h-18} L {w-18} {h-18} L {w-18} {h-40}"/>
-  </g>
+  <rect x="0" y="0" width="{w}" height="{h}" fill="{p['paper']}"/>
+  {''.join(elems)}
+  <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" fill="none" stroke="{p['ink']}" stroke-width="3"/>
 </svg>
 '''
 
 
-def render_drop_button(state: dict[str, Any], col: int) -> str:
-    t = THEMES[state["theme"]]
+def render_drop_button(state: dict[str, Any], col: int, mode: str) -> str:
+    p = PALETTES[state["palette"]][mode]
     playable = state["board"][0][col] == 0 or int(state.get("winner", 0)) != 0
-    w, h = 78, 42
-    cx, cy = w // 2, h // 2
-    col_stroke = t["p1"] if playable else t["rim"]
-    op = "0.95" if playable else "0.28"
+    w, h = 78, 40
+    bg = p["paper"] if playable else p["surface"]
+    tri_fill = p["c1"] if playable else p["muted"]
     anim = (
         f'<animateTransform attributeName="transform" type="translate" values="0 -2;0 3;0 -2" '
-        f'dur="1.8s" begin="-{col*0.18:.2f}s" repeatCount="indefinite"/>'
+        f'dur="2.0s" begin="-{col*0.2:.2f}s" repeatCount="indefinite"/>'
     ) if playable else ""
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="">
-  <rect x="2" y="2" width="{w-4}" height="{h-4}" rx="12" fill="{t['bg1']}" stroke="{col_stroke}" stroke-width="1.6" opacity="{op}"/>
-  <g opacity="{op}">
+  <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" fill="{bg}" stroke="{p['ink']}" stroke-width="2.2"/>
+  <g>
     {anim}
-    <path d="M {cx-11} {cy-6} L {cx} {cy+4} L {cx+11} {cy-6}" fill="none" stroke="{col_stroke}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M {cx-6.5} {cy-1} L {cx} {cy+5.5} L {cx+6.5} {cy-1}" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
+    <polygon points="27,13 51,13 39,28" fill="{tri_fill}" stroke="{p['ink']}" stroke-width="2" stroke-linejoin="miter"/>
   </g>
 </svg>
 '''
 
 
-def render_reset_button(state: dict[str, Any]) -> str:
-    t = THEMES[state["theme"]]
+def render_reset_button(state: dict[str, Any], mode: str) -> str:
+    p = PALETTES[state["palette"]][mode]
     finished = int(state.get("winner", 0)) != 0
     w, h = 112, 40
-    cx, cy = w // 2, h // 2
-    stroke = t["secondary"] if finished else t["primary"]
-    pulse = (
-        f'<rect x="2" y="2" width="{w-4}" height="{h-4}" rx="12" fill="none" stroke="{stroke}" stroke-width="2.2">'
-        f'<animate attributeName="opacity" values="1;0.25;1" dur="1.3s" repeatCount="indefinite"/>'
-        f'</rect>'
-    ) if finished else ""
+    bg = p["c3"] if finished else p["paper"]
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="">
-  <rect x="2" y="2" width="{w-4}" height="{h-4}" rx="12" fill="{t['bg1']}" stroke="{stroke}" stroke-width="1.5"/>
-  {pulse}
-  <line x1="16" y1="{cy}" x2="{cx-20}" y2="{cy}" stroke="{stroke}" stroke-width="1.2" opacity="0.4"/>
-  <line x1="{cx+20}" y1="{cy}" x2="{w-16}" y2="{cy}" stroke="{stroke}" stroke-width="1.2" opacity="0.4"/>
-  <g transform="translate({cx} {cy})" fill="none" stroke="{stroke}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 9 -3 A 9.5 9.5 0 1 0 8.5 5"/>
-    <polyline points="5,-7 10,-3 5.5,1"/>
+  <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" fill="{bg}" stroke="{p['ink']}" stroke-width="2.2"/>
+  <g transform="translate(56 20)" fill="none" stroke="{p['ink']}" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M 9 -3 A 9.5 9.5 0 1 0 8 6"/>
+    <polyline points="4,-8 10,-3 5,2"/>
   </g>
 </svg>
 '''
 
 
 # ---------------------------------------------------------------------------
-# 5. Instant In-Page Clickable Portal (<details><summary>) + Wormhole Scene
+# 5. Instant In-Page Kinetic Drawer (<details><summary>): Optical Moiré Wall!
 # ---------------------------------------------------------------------------
 
-def render_portal_trigger(state: dict[str, Any]) -> str:
-    t = THEMES[state["theme"]]
-    w, h = 860, 56
+def render_drawer_trigger(state: dict[str, Any], mode: str) -> str:
+    p = PALETTES[state["palette"]][mode]
+    w, h = 860, 52
     cx, cy = w // 2, h // 2
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="">
-  <defs>
-    <linearGradient id="ptBg" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{t['bg0']}"/>
-      <stop offset="50%" stop-color="{t['bg1']}"/>
-      <stop offset="100%" stop-color="{t['bg0']}"/>
-    </linearGradient>
-    <linearGradient id="ptLine" x1="40" y1="0" x2="820" y2="0" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="{t['primary']}" stop-opacity="0"/>
-      <stop offset="30%" stop-color="{t['primary']}" stop-opacity="0.7"/>
-      <stop offset="50%" stop-color="{t['secondary']}" stop-opacity="1"/>
-      <stop offset="70%" stop-color="{t['primary']}" stop-opacity="0.7"/>
-      <stop offset="100%" stop-color="{t['primary']}" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
-  <rect x="2" y="2" width="{w-4}" height="{h-4}" rx="16" fill="url(#ptBg)" stroke="{t['rim']}" stroke-width="1.5"/>
-  <line x1="40" y1="{cy}" x2="{cx-56}" y2="{cy}" stroke="url(#ptLine)" stroke-width="1.5"/>
-  <line x1="{cx+56}" y1="{cy}" x2="{w-40}" y2="{cy}" stroke="url(#ptLine)" stroke-width="1.5"/>
-
-  <!-- Central spinning vortex emblem -->
-  <g transform="translate({cx} {cy})">
-    <circle cx="0" cy="0" r="20" fill="none" stroke="{t['primary']}" stroke-width="1.6" stroke-dasharray="7 5">
-      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="7s" repeatCount="indefinite"/>
-    </circle>
-    <circle cx="0" cy="0" r="13" fill="none" stroke="{t['secondary']}" stroke-width="1.8" stroke-dasharray="5 5">
-      <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="5s" repeatCount="indefinite"/>
-    </circle>
-    <circle cx="0" cy="0" r="5.5" fill="{t['primary']}">
-      <animate attributeName="r" values="4.5;7;4.5" dur="2s" repeatCount="indefinite"/>
-    </circle>
-    <circle cx="0" cy="0" r="2.2" fill="#ffffff"/>
-  </g>
-
-  <!-- Subtle beckoning chevrons flanking center -->
-  <g fill="none" stroke="{t['primary']}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.75">
-    <path d="M {cx-42} {cy-5} L {cx-36} {cy} L {cx-42} {cy+5}">
-      <animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" repeatCount="indefinite"/>
-    </path>
-    <path d="M {cx+42} {cy-5} L {cx+36} {cy} L {cx+42} {cy+5}">
-      <animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.8s" repeatCount="indefinite"/>
-    </path>
-  </g>
+  <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" fill="{p['surface']}" stroke="{p['ink']}" stroke-width="2.4"/>
+  <line x1="28" y1="{cy}" x2="{cx-56}" y2="{cy}" stroke="{p['ink']}" stroke-width="1.8"/>
+  <line x1="{cx+56}" y1="{cy}" x2="{w-28}" y2="{cy}" stroke="{p['ink']}" stroke-width="1.8"/>
+  <circle cx="{cx-26}" cy="{cy}" r="11" fill="{p['c1']}" stroke="{p['ink']}" stroke-width="2"/>
+  <rect x="{cx-10}" y="{cy-10}" width="20" height="20" fill="{p['c3']}" stroke="{p['ink']}" stroke-width="2">
+    <animateTransform attributeName="transform" type="rotate" values="0 {cx} {cy}; 90 {cx} {cy}; 180 {cx} {cy}; 270 {cx} {cy}; 360 {cx} {cy}" dur="8s" repeatCount="indefinite"/>
+  </rect>
+  <polygon points="{cx+26},{cy-11} {cx+38},{cy+10} {cx+14},{cy+10}" fill="{p['c2']}" stroke="{p['ink']}" stroke-width="2"/>
 </svg>
 '''
 
 
-def render_portal_wormhole(state: dict[str, Any]) -> str:
-    t = THEMES[state["theme"]]
+def render_drawer_kinetic(state: dict[str, Any], mode: str) -> str:
+    """Pure flat Op-Art / Moiré Kinetic Installation revealed immediately on click!"""
+    p = PALETTES[state["palette"]][mode]
     w, h = 900, 340
     cx, cy = w // 2, h // 2
 
-    # Infinite expanding warp rings (negative begin so already in full motion at t=0!)
-    rings = []
-    for i in range(9):
-        begin = -(i * 0.45)
-        col = t["primary"] if i % 2 == 0 else t["secondary"]
-        rings.append(
-            f'<ellipse cx="{cx}" cy="{cy}" rx="20" ry="12" fill="none" stroke="{col}" stroke-width="2.2" opacity="0">'
-            f'<animate attributeName="rx" values="18;480" dur="4.05s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="ry" values="10;220" dur="4.05s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="opacity" values="0;0.82;0" keyTimes="0;0.35;1" dur="4.05s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
-            f'</ellipse>'
-        )
-
-    # Hyperspace star streaks radiating out from center (negative begin for instant warp field!)
-    streaks = []
-    for i in range(32):
-        ang = (i / 32) * 2 * math.pi + 0.08
-        ca, sa = math.cos(ang), math.sin(ang)
-        x0, y0 = cx + ca * 26, cy + sa * 18
-        x1, y1 = cx + ca * 480, cy + sa * 260
-        col = "#ffffff" if i % 3 == 0 else (t["primary"] if i % 3 == 1 else t["secondary"])
-        dur = 1.6 + (i % 5) * 0.30
-        begin = -((i * 0.23) % dur)
-        streaks.append(
-            f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x0:.1f}" y2="{y0:.1f}" stroke="{col}" stroke-width="2.0" stroke-linecap="round" opacity="0">'
-            f'<animate attributeName="x1" values="{x0:.1f};{x1:.1f}" dur="{dur:.2f}s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="y1" values="{y0:.1f};{y1:.1f}" dur="{dur:.2f}s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="x2" values="{cx+ca*58:.1f};{cx+ca*550:.1f}" dur="{dur:.2f}s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="y2" values="{cy+sa*36:.1f};{cy+sa*310:.1f}" dur="{dur:.2f}s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="opacity" values="0;0.92;0" keyTimes="0;0.42;1" dur="{dur:.2f}s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
-            f'</line>'
-        )
-
-    # Symmetrical neon plasma wave visualizer across the bottom
-    eq_bars = []
-    n_bars = 41
-    for i in range(n_bars):
-        bx = 78 + i * 18.5
-        dist_center = abs(i - (n_bars - 1) / 2) / ((n_bars - 1) / 2)
-        max_h = int(54 * (1.0 - 0.62 * dist_center))
-        min_h = max(6, max_h // 4)
-        dur = 1.15 + (i % 6) * 0.22
-        begin = -(abs(i - 20) * 0.08)
-        col = t["primary"] if i % 2 == 0 else t["secondary"]
-        eq_bars.append(
-            f'<rect x="{bx:.1f}" y="{h-24-max_h}" width="6" height="{max_h}" rx="3" fill="{col}" opacity="0.76">'
-            f'<animate attributeName="height" values="{min_h};{max_h};{min_h}" dur="{dur:.2f}s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="y" values="{h-24-min_h};{h-24-max_h};{h-24-min_h}" dur="{dur:.2f}s" begin="{begin:.2f}s" repeatCount="indefinite"/>'
-            f'</rect>'
-        )
+    # Static radial burst + counter-rotating concentric grid -> pure geometric moiré illusion!
+    static_rings = "".join(
+        f'<circle cx="{cx-90}" cy="{cy}" r="{r}" fill="none" stroke="{p["ink"]}" stroke-width="2" opacity="0.82"/>'
+        for r in range(18, 280, 16)
+    )
+    moving_rings = "".join(
+        f'<circle cx="{cx+90}" cy="{cy}" r="{r}" fill="none" stroke="{p["c1"]}" stroke-width="2" opacity="0.88"/>'
+        for r in range(18, 280, 16)
+    )
+    moving_squares = "".join(
+        f'<rect x="{cx-s}" y="{cy-s}" width="{s*2}" height="{s*2}" fill="none" stroke="{p["c2"]}" stroke-width="2" opacity="0.72"/>'
+        for s in range(28, 210, 22)
+    )
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="">
   <defs>
-    <clipPath id="whClip">
-      <rect x="2" y="2" width="{w-4}" height="{h-4}" rx="20"/>
+    <clipPath id="opClip">
+      <rect x="3" y="3" width="{w-6}" height="{h-6}"/>
     </clipPath>
-    <radialGradient id="whBg" cx="50%" cy="50%" r="65%">
-      <stop offset="0%" stop-color="{t['primary']}" stop-opacity="0.35"/>
-      <stop offset="32%" stop-color="{t['bg1']}" stop-opacity="0.96"/>
-      <stop offset="100%" stop-color="{t['bg0']}"/>
-    </radialGradient>
-    <radialGradient id="whCore" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="35%" stop-color="{t['primary']}"/>
-      <stop offset="75%" stop-color="{t['secondary']}" stop-opacity="0.5"/>
-      <stop offset="100%" stop-color="{t['bg0']}" stop-opacity="0"/>
-    </radialGradient>
   </defs>
+  <rect x="0" y="0" width="{w}" height="{h}" fill="{p['paper']}"/>
+  <g clip-path="url(#opClip)">
+    <!-- Bold Bauhaus framing corner blocks -->
+    <rect x="0" y="0" width="90" height="90" fill="{p['c3']}"/>
+    <rect x="{w-90}" y="{h-90}" width="90" height="90" fill="{p['c2']}"/>
+    <line x1="90" y1="0" x2="90" y2="{h}" stroke="{p['ink']}" stroke-width="2"/>
+    <line x1="{w-90}" y1="0" x2="{w-90}" y2="{h}" stroke="{p['ink']}" stroke-width="2"/>
 
-  <g clip-path="url(#whClip)">
-    <rect x="0" y="0" width="{w}" height="{h}" fill="{t['bg0']}"/>
-    <rect x="0" y="0" width="{w}" height="{h}" fill="url(#whBg)"/>
-    {''.join(rings)}
-    {''.join(streaks)}
-    <!-- Spinning Singularity Core -->
-    <circle cx="{cx}" cy="{cy}" r="54" fill="url(#whCore)"/>
-    <g transform="translate({cx} {cy})">
-      <polygon points="0,-32 28,0 0,32 -28,0" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="0.88">
-        <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/>
-      </polygon>
-      <polygon points="0,-22 19,0 0,22 -19,0" fill="none" stroke="{t['secondary']}" stroke-width="2" opacity="0.92">
-        <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="4s" repeatCount="indefinite"/>
-      </polygon>
-      <circle cx="0" cy="0" r="8" fill="#ffffff"/>
+    <!-- Moiré Layer 1 (left oscillating) -->
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="-45 0; 45 0; -45 0"
+        calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1" keyTimes="0;0.5;1" dur="9s" repeatCount="indefinite"/>
+      {static_rings}
     </g>
-    {''.join(eq_bars)}
-  </g>
 
-  <rect x="2" y="2" width="{w-4}" height="{h-4}" rx="20" fill="none" stroke="{t['rim']}" stroke-width="2"/>
-  <rect x="3" y="3" width="{w-6}" height="{h-6}" rx="19" fill="none" stroke="{t['secondary']}" stroke-width="0.9" opacity="0.4"/>
+    <!-- Moiré Layer 2 (right counter-oscillating) -->
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="45 0; -45 0; 45 0"
+        calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1" keyTimes="0;0.5;1" dur="9s" repeatCount="indefinite"/>
+      {moving_rings}
+    </g>
+
+    <!-- Rotating Bauhaus Square Nest -->
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" dur="24s" repeatCount="indefinite"/>
+      {moving_squares}
+    </g>
+
+    <!-- Crisp Solid Center Pivot -->
+    <circle cx="{cx}" cy="{cy}" r="18" fill="{p['c3']}" stroke="{p['ink']}" stroke-width="2.6"/>
+    <circle cx="{cx}" cy="{cy}" r="6" fill="{p['ink']}"/>
+  </g>
+  <rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" fill="none" stroke="{p['ink']}" stroke-width="3"/>
 </svg>
 '''
 
 
 # ---------------------------------------------------------------------------
-# README.md Renderer (ZERO visible text!)
+# README.md Renderer (ZERO visible text, True Light/Dark <picture>, Mobile-Safe!)
 # ---------------------------------------------------------------------------
 
+def _pic(base_raw: str, name: str, rev: int, width: str) -> str:
+    return (
+        f'<picture>'
+        f'<source media="(prefers-color-scheme: dark)" srcset="{base_raw}/{name}-dark.svg?v={rev}"/>'
+        f'<source media="(prefers-color-scheme: light)" srcset="{base_raw}/{name}-light.svg?v={rev}"/>'
+        f'<img alt="" width="{width}" src="{base_raw}/{name}-light.svg?v={rev}"/>'
+        f'</picture>'
+    )
+
+
 def render_readme(state: dict[str, Any]) -> str:
-    rev = int(state.get("rev", 1))
+    rev = int(state.get("rev", 10))
     base_raw = f"https://raw.githubusercontent.com/{REPO}/output"
     issue_base = f"https://github.com/{REPO}/issues/new"
 
-    core_links = []
-    for name in THEME_ORDER:
-        core_links.append(
-            f'  <a href="{issue_base}?title=core:{name}&body=%E2%9C%A8">'
-            f'<img src="{base_raw}/btn-core-{name}.svg?v={rev}" width="84" alt=""/></a>'
+    # Row 1: 4 Kinetic Toys + 1 Add-Block (5 crisp tiles, mobile-friendly %)
+    toy_row = []
+    for toy in TOY_ORDER:
+        toy_row.append(
+            f'  <a href="{issue_base}?title=toy:{toy}&body=%E2%97%BB%EF%B8%8F">'
+            f'{_pic(base_raw, f"btn-toy-{toy}", rev, "11%")}</a>'
         )
-    core_links.append(
-        f'  <a href="{issue_base}?title=orbit:launch&body=%F0%9F%9B%B0%EF%B8%8F">'
-        f'<img src="{base_raw}/btn-launch.svg?v={rev}" width="104" alt=""/></a>'
+    toy_row.append(
+        f'  <a href="{issue_base}?title=block:add&body=%E2%9E%95">'
+        f'{_pic(base_raw, "btn-block-add", rev, "11%")}</a>'
     )
 
-    drop_links = []
+    # Row 2: 4 Bauhaus Pigment Palettes (4 crisp tiles, mobile-friendly %)
+    pal_row = []
+    for pal in PALETTE_ORDER:
+        pal_row.append(
+            f'  <a href="{issue_base}?title=pal:{pal}&body=%F0%9F%8E%A8">'
+            f'{_pic(base_raw, f"btn-pal-{pal}", rev, "11%")}</a>'
+        )
+
+    # Connect-4 overhead drop tiles: 7 tiles @ 9.4% align pixel-cleanly with board columns on both desktop & mobile!
+    drop_row = []
     for c in range(COLS):
-        drop_links.append(
-            f'  <a href="{issue_base}?title=c4:{c}&body=%F0%9F%8E%AE">'
-            f'<img src="{base_raw}/btn-drop-{c}.svg?v={rev}" width="78" alt=""/></a>'
+        drop_row.append(
+            f'  <a href="{issue_base}?title=c4:{c}&body=%E2%96%BC">'
+            f'{_pic(base_raw, f"btn-drop-{c}", rev, "9.4%")}</a>'
         )
 
     return f'''<p align="center">
-  <img src="{base_raw}/hero.svg?v={rev}" width="900" alt=""/>
+  {_pic(base_raw, "sculpture", rev, "900")}
 </p>
 
 <p align="center">
-{"&nbsp;\n".join(core_links)}
+{"&nbsp;\n".join(toy_row)}
 </p>
 
 <p align="center">
-  <img src="{base_raw}/divider.svg?v={rev}" width="900" alt=""/>
+{"&nbsp;\n".join(pal_row)}
+</p>
+
+<p align="center">
+  {_pic(base_raw, "rule", rev, "900")}
 </p>
 
 <p align="center">
   <picture>
-    <source
-      media="(prefers-color-scheme: dark)"
-      srcset="{base_raw}/github-contribution-grid-snake-dark.svg?v={rev}"
-    />
-    <source
-      media="(prefers-color-scheme: light)"
-      srcset="{base_raw}/github-contribution-grid-snake.svg?v={rev}"
-    />
-    <img
-      alt=""
-      width="880"
-      src="{base_raw}/github-contribution-grid-snake.svg?v={rev}"
-    />
+    <source media="(prefers-color-scheme: dark)" srcset="{base_raw}/github-contribution-grid-snake-dark.svg?v={rev}"/>
+    <source media="(prefers-color-scheme: light)" srcset="{base_raw}/github-contribution-grid-snake.svg?v={rev}"/>
+    <img alt="" width="880" src="{base_raw}/github-contribution-grid-snake.svg?v={rev}"/>
   </picture>
 </p>
 
 <p align="center">
-  <img src="{base_raw}/divider.svg?v={rev}" width="900" alt=""/>
+  {_pic(base_raw, "rule", rev, "900")}
 </p>
 
 <p align="center">
-{"&nbsp;\n".join(drop_links)}
+{"&nbsp;\n".join(drop_row)}
 </p>
 
 <p align="center">
-  <img src="{base_raw}/connect4.svg?v={rev}" width="880" alt=""/>
+  {_pic(base_raw, "connect4", rev, "880")}
 </p>
 
 <p align="center">
-  <a href="{issue_base}?title=c4:reset&body=%F0%9F%94%84"><img src="{base_raw}/btn-reset.svg?v={rev}" width="112" alt=""/></a>
+  <a href="{issue_base}?title=c4:reset&body=%E2%86%BB">{_pic(base_raw, "btn-reset", rev, "112")}</a>
 </p>
 
 <p align="center">
-  <img src="{base_raw}/divider.svg?v={rev}" width="900" alt=""/>
+  {_pic(base_raw, "rule", rev, "900")}
 </p>
 
 <details align="center">
-  <summary><img src="{base_raw}/portal-trigger.svg?v={rev}" width="860" alt=""/></summary>
+  <summary>{_pic(base_raw, "drawer-trigger", rev, "860")}</summary>
   <p align="center">
-    <img src="{base_raw}/portal-wormhole.svg?v={rev}" width="900" alt=""/>
+    {_pic(base_raw, "drawer-kinetic", rev, "900")}
   </p>
 </details>
 '''
@@ -1259,55 +1130,54 @@ def main() -> None:
     args = parser.parse_args()
 
     state = json.loads(args.state.read_text(encoding="utf-8"))
-    if state.get("theme") not in THEMES:
-        state["theme"] = "cyber"
+    if state.get("palette") not in PALETTES:
+        state["palette"] = "bauhaus"
+    if state.get("toy") not in TOY_ORDER:
+        state["toy"] = "cradle"
 
     changed = False
-    theme_changed = False
+    palette_changed = False
     if args.action:
-        changed, theme_changed = apply_action(state, args.action)
+        changed, palette_changed = apply_action(state, args.action)
         if changed:
             args.state.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    (args.out_dir / "hero.svg").write_text(render_hero(state), encoding="utf-8")
-    (args.out_dir / "divider.svg").write_text(render_divider(state), encoding="utf-8")
-    (args.out_dir / "connect4.svg").write_text(render_connect4(state), encoding="utf-8")
-    (args.out_dir / "btn-launch.svg").write_text(render_launch_button(state), encoding="utf-8")
-    (args.out_dir / "btn-reset.svg").write_text(render_reset_button(state), encoding="utf-8")
-    (args.out_dir / "portal-trigger.svg").write_text(render_portal_trigger(state), encoding="utf-8")
-    (args.out_dir / "portal-wormhole.svg").write_text(render_portal_wormhole(state), encoding="utf-8")
-
-    for name in THEME_ORDER:
-        (args.out_dir / f"btn-core-{name}.svg").write_text(
-            render_core_button(name, active=(state["theme"] == name)),
-            encoding="utf-8",
-        )
-    for c in range(COLS):
-        (args.out_dir / f"btn-drop-{c}.svg").write_text(
-            render_drop_button(state, c),
-            encoding="utf-8",
-        )
+    for mode in ("light", "dark"):
+        (args.out_dir / f"sculpture-{mode}.svg").write_text(render_sculpture(state, mode), encoding="utf-8")
+        (args.out_dir / f"rule-{mode}.svg").write_text(render_rule(state, mode), encoding="utf-8")
+        (args.out_dir / f"connect4-{mode}.svg").write_text(render_connect4(state, mode), encoding="utf-8")
+        (args.out_dir / f"btn-block-add-{mode}.svg").write_text(render_add_block_button(state, mode), encoding="utf-8")
+        (args.out_dir / f"btn-reset-{mode}.svg").write_text(render_reset_button(state, mode), encoding="utf-8")
+        (args.out_dir / f"drawer-trigger-{mode}.svg").write_text(render_drawer_trigger(state, mode), encoding="utf-8")
+        (args.out_dir / f"drawer-kinetic-{mode}.svg").write_text(render_drawer_kinetic(state, mode), encoding="utf-8")
+        for toy in TOY_ORDER:
+            (args.out_dir / f"btn-toy-{toy}-{mode}.svg").write_text(render_toy_button(state, toy, mode), encoding="utf-8")
+        for pal in PALETTE_ORDER:
+            (args.out_dir / f"btn-pal-{pal}-{mode}.svg").write_text(render_palette_button(state, pal, mode), encoding="utf-8")
+        for c in range(COLS):
+            (args.out_dir / f"btn-drop-{c}-{mode}.svg").write_text(render_drop_button(state, c, mode), encoding="utf-8")
 
     if args.write_readme:
         args.readme.write_text(render_readme(state), encoding="utf-8")
 
-    t = THEMES[state["theme"]]
+    pl = PALETTES[state["palette"]]["light"]
+    pd = PALETTES[state["palette"]]["dark"]
     gh_out = os.environ.get("GITHUB_OUTPUT")
     if gh_out:
         with open(gh_out, "a", encoding="utf-8") as f:
             f.write(f"changed={'true' if changed else 'false'}\n")
-            f.write(f"theme_changed={'true' if theme_changed else 'false'}\n")
-            f.write(f"theme={state['theme']}\n")
-            f.write(f"snake_light={t['snake_light']}\n")
-            f.write(f"snake_dark={t['snake_dark']}\n")
-            f.write(f"dots_light={t['dots_light']}\n")
-            f.write(f"dots_dark={t['dots_dark']}\n")
+            f.write(f"palette_changed={'true' if palette_changed else 'false'}\n")
+            f.write(f"palette={state['palette']}\n")
+            f.write(f"snake_light={pl['snake']}\n")
+            f.write(f"snake_dark={pd['snake']}\n")
+            f.write(f"dots_light={pl['dots']}\n")
+            f.write(f"dots_dark={pd['dots']}\n")
             f.write(f"rev={state['rev']}\n")
 
     print(
-        f"Rendered theme={state['theme']} sats={state['satellites']} "
-        f"winner={state['winner']} rev={state['rev']} changed={changed} theme_changed={theme_changed}"
+        f"Rendered palette={state['palette']} toy={state['toy']} blocks={state['blocks']} "
+        f"winner={state['winner']} rev={state['rev']} changed={changed} palette_changed={palette_changed}"
     )
 
 
