@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 206" width="210" height="206" role="img" aria-label="">
+  <defs>
+    <clipPath id="tClip">
+      <rect x="0" y="0" width="200" height="200" rx="3"/>
+    </clipPath>
+  </defs>
+  <g transform="translate(5 3)">
+    <g clip-path="url(#tClip)">
+      <rect x="0" y="0" width="200" height="200" fill="#EFEAE0"/>
+      <g transform="rotate(180 100 100)">
+        <path d="M 0 0 L 128 0 A 128 128 0 0 1 0 128 Z" fill="#DF624D"/><path d="M 200 200 L 72 200 A 128 128 0 0 1 200 72 Z" fill="#181D23"/><circle cx="56" cy="56" r="14" fill="#8AA680"><animate attributeName="cx" values="54;146;54" calcMode="spline" keySplines="0.45 0.05 0.55 0.95; 0.45 0.05 0.55 0.95" keyTimes="0;0.5;1" dur="6.24s" begin="-7.20s" repeatCount="indefinite"/><animate attributeName="cy" values="54;146;54" calcMode="spline" keySplines="0.45 0.05 0.55 0.95; 0.45 0.05 0.55 0.95" keyTimes="0;0.5;1" dur="6.24s" begin="-7.20s" repeatCount="indefinite"/></circle>
+      </g>
+      
+    </g>
+  </g>
+</svg>
