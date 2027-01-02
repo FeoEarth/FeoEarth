@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 206" width="210" height="206" role="img" aria-label="">
+  <defs>
+    <clipPath id="tClip">
+      <rect x="0" y="0" width="200" height="200" rx="3"/>
+    </clipPath>
+  </defs>
+  <g transform="translate(5 3)">
+    <g clip-path="url(#tClip)">
+      <rect x="0" y="0" width="200" height="200" fill="#7C9473"/>
+      <g transform="rotate(0 100 100)">
+        <circle cx="100" cy="100" r="10" fill="none" stroke="#1D2228" stroke-width="10" opacity="0"><animate attributeName="r" values="10;122" dur="4.32s" begin="-0.00s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.1;0.75;1" dur="4.32s" begin="-0.00s" repeatCount="indefinite"/></circle><circle cx="100" cy="100" r="10" fill="none" stroke="#CE4F3A" stroke-width="10" opacity="0"><animate attributeName="r" values="10;122" dur="4.32s" begin="-0.86s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.1;0.75;1" dur="4.32s" begin="-0.86s" repeatCount="indefinite"/></circle><circle cx="100" cy="100" r="10" fill="none" stroke="#1D2228" stroke-width="10" opacity="0"><animate attributeName="r" values="10;122" dur="4.32s" begin="-1.73s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.1;0.75;1" dur="4.32s" begin="-1.73s" repeatCount="indefinite"/></circle><circle cx="100" cy="100" r="10" fill="none" stroke="#CE4F3A" stroke-width="10" opacity="0"><animate attributeName="r" values="10;122" dur="4.32s" begin="-2.59s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.1;0.75;1" dur="4.32s" begin="-2.59s" repeatCount="indefinite"/></circle><circle cx="100" cy="100" r="10" fill="none" stroke="#1D2228" stroke-width="10" opacity="0"><animate attributeName="r" values="10;122" dur="4.32s" begin="-3.46s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.1;0.75;1" dur="4.32s" begin="-3.46s" repeatCount="indefinite"/></circle><circle cx="100" cy="100" r="12" fill="#F4F0E8"/>
+      </g>
+      
+    </g>
+  </g>
+</svg>

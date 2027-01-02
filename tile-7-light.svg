@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 206" width="210" height="206" role="img" aria-label="">
+  <defs>
+    <clipPath id="tClip">
+      <rect x="0" y="0" width="200" height="200" rx="3"/>
+    </clipPath>
+  </defs>
+  <g transform="translate(5 3)">
+    <g clip-path="url(#tClip)">
+      <rect x="0" y="0" width="200" height="200" fill="#1D2228"/>
+      <g transform="rotate(90 100 100)">
+        <polygon points="44,30 156,30 100,98" fill="#F4F0E8"/><polygon points="62,48 138,48 100,96" fill="#CE4F3A"><animate attributeName="points" values="56,42 144,42 100,96; 84,76 116,76 100,96; 56,42 144,42 100,96" calcMode="spline" keySplines="0.45 0.05 0.55 0.95; 0.45 0.05 0.55 0.95" keyTimes="0;0.5;1" dur="7.20s" repeatCount="indefinite"/></polygon><polygon points="100,102 156,170 44,170" fill="#F4F0E8"/><polygon points="100,132 134,170 66,170" fill="#CE4F3A"><animate attributeName="points" values="100,152 118,170 82,170; 100,122 142,170 58,170; 100,152 118,170 82,170" calcMode="spline" keySplines="0.45 0.05 0.55 0.95; 0.45 0.05 0.55 0.95" keyTimes="0;0.5;1" dur="7.20s" repeatCount="indefinite"/></polygon><rect x="96" y="100" width="8" height="8" fill="#7C9473" opacity="0"><animate attributeName="y" values="98;164" dur="2.40s" begin="-0.00s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.40s" begin="-0.00s" repeatCount="indefinite"/></rect><rect x="96" y="100" width="8" height="8" fill="#7C9473" opacity="0"><animate attributeName="y" values="98;164" dur="2.40s" begin="-0.80s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.40s" begin="-0.80s" repeatCount="indefinite"/></rect><rect x="96" y="100" width="8" height="8" fill="#7C9473" opacity="0"><animate attributeName="y" values="98;164" dur="2.40s" begin="-1.60s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="2.40s" begin="-1.60s" repeatCount="indefinite"/></rect>
+      </g>
+      
+    </g>
+  </g>
+</svg>

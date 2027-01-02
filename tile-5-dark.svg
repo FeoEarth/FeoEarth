@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 206" width="210" height="206" role="img" aria-label="">
+  <defs>
+    <clipPath id="tClip">
+      <rect x="0" y="0" width="200" height="200" rx="3"/>
+    </clipPath>
+  </defs>
+  <g transform="translate(5 3)">
+    <g clip-path="url(#tClip)">
+      <rect x="0" y="0" width="200" height="200" fill="#467396"/>
+      <g transform="rotate(180 100 100)">
+        <g transform="translate(100 108)"><g><animateTransform attributeName="transform" type="scale" values="0.95;1.03;0.95" calcMode="spline" keySplines="0.45 0.05 0.55 0.95; 0.45 0.05 0.55 0.95" keyTimes="0;0.5;1" dur="5.12s" begin="0.00s" repeatCount="indefinite"/><rect x="-70.0" y="-70.0" width="140" height="140" fill="#DF624D"/></g></g><g transform="translate(100 114)"><g><animateTransform attributeName="transform" type="scale" values="0.93;1.05;0.93" calcMode="spline" keySplines="0.45 0.05 0.55 0.95; 0.45 0.05 0.55 0.95" keyTimes="0;0.5;1" dur="5.12s" begin="-0.90s" repeatCount="indefinite"/><rect x="-48.0" y="-48.0" width="96" height="96" fill="#181D23"/></g></g><g transform="translate(100 120)"><g><animateTransform attributeName="transform" type="scale" values="0.9;1.08;0.9" calcMode="spline" keySplines="0.45 0.05 0.55 0.95; 0.45 0.05 0.55 0.95" keyTimes="0;0.5;1" dur="5.12s" begin="-1.80s" repeatCount="indefinite"/><rect x="-27.0" y="-27.0" width="54" height="54" fill="#8AA680"/></g></g>
+      </g>
+      
+    </g>
+  </g>
+</svg>
